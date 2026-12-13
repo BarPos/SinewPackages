@@ -1,0 +1,5 @@
+# Sinew
+.sinew/
+.env
+.env.*
+!.env.example

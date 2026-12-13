@@ -1,0 +1,7 @@
+[package]
+name        = "money-tools"
+version     = "0.1.0"
+description = "VAT, net and gross amounts, and percentage change"
+licence     = "MIT"
+
+[dependencies]

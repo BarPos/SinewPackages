@@ -1,0 +1,20 @@
+# money-tools: VAT, net and gross amounts, and percentage change.
+# Everything defined here is public, except names that start with _.
+
+_default_rate = 0.23
+
+# The gross amount for a net amount: gross(100) is 123 at the default rate of 23%.
+fn gross(net, rate = _default_rate) = net * (1 + rate)
+
+# The net amount inside a gross amount: net(123) is 100.
+fn net(gross, rate = _default_rate) = gross / (1 + rate)
+
+# The VAT inside a gross amount: vat(123) is 23.
+fn vat(gross, rate = _default_rate) = gross - net(gross, rate)
+
+# The change from one amount to another, in percent: change(80, 100) is 25.
+fn change(before, after) = (after - before) / before * 100
+
+# Adds net, vat and gross columns to a table whose gross amounts are in a column.
+fn split_vat(t, amount: column, rate = _default_rate) =
+  t | derive net = amount / (1 + rate), vat = amount - amount / (1 + rate)

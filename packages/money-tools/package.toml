@@ -1,0 +1,9 @@
+name        = "money-tools"
+description = "VAT, net and gross amounts, and percentage change"
+kind        = "sinew"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/money-tools-0.1.0/money-tools-0.1.0.zip"
+sha256  = "6bdf5fe0c291c0906b0f8815203ecaae2a18f696817950cb4cfd1d6ff5f6ec26"
