@@ -1,0 +1,8 @@
+orders · 2 rows × 8 columns · from xml:orders.xml
+    id  status  placed      customer_name  customer_city  total_currency   total  item
+number  text    date        text           text           text            number  text
+------  ------  ----------  -------------  -------------  --------------  ------  ---------
+     1  paid    2026-01-05  Ada            London         EUR              12.50  tea, cake
+     2  open    2026-02-01  Grace          New York       EUR               3.25  coffee
+15.75
+2

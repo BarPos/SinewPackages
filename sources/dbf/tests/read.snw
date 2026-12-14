@@ -1,0 +1,8 @@
+use dbf
+customers = read dbf "customers.dbf"
+show customers
+print(sum(customers.balance))
+all = read dbf "customers.dbf" with { deleted: true }
+print(count(all))
+ledger = read dbf "ledger.dbf"
+show ledger

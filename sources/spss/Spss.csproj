@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>spss</AssemblyName>
+    <RootNamespace>SinewPlugins.Spss</RootNamespace>
+  </PropertyGroup>
+
+</Project>

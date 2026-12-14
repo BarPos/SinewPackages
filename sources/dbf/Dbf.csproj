@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>dbf</AssemblyName>
+    <RootNamespace>SinewPlugins.Dbf</RootNamespace>
+  </PropertyGroup>
+
+</Project>

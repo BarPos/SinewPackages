@@ -1,0 +1,8 @@
+[plugin]
+name        = "sqlserver"
+version     = "0.1.0"
+program     = "sqlserver"
+description = "Query Microsoft SQL Server and Azure SQL databases with read sql"
+licence     = "MIT"
+sdk         = 2
+

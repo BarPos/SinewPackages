@@ -1,0 +1,7 @@
+[plugin]
+name        = "stata"
+version     = "0.1.0"
+program     = "stata"
+description = "Read Stata .dta data files with read dta, value labels included"
+licence     = "MIT"
+

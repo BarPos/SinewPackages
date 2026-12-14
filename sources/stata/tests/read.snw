@@ -1,0 +1,12 @@
+use stata
+people = read dta "people118.dta"
+show people
+old = read dta "people114.dta"
+print(old.region, old.born, old.name)
+v117 = read dta "people117.dta"
+print(v117.notes == people.notes, v117.seen)
+v119 = read dta "people119.dta"
+print(v119.age, v119.score)
+codes = read dta "people118.dta" with { labels: false }
+print(codes.region)
+print(stata.labels("tests/people118.dta"))

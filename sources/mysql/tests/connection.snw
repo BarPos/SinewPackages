@@ -1,0 +1,2 @@
+use mysql
+t = read sql "mysql://" "select 1"

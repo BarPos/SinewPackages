@@ -1,0 +1,7 @@
+[plugin]
+name        = "xml"
+version     = "0.1.0"
+program     = "xml"
+description = "Read repeated elements of XML files as tables with read xml"
+licence     = "MIT"
+

@@ -1,0 +1,7 @@
+[plugin]
+name        = "ods"
+version     = "0.1.0"
+program     = "ods"
+description = "Read OpenDocument spreadsheets (.ods, from LibreOffice and others) with read ods"
+licence     = "MIT"
+

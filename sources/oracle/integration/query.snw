@@ -1,0 +1,10 @@
+# Needs Oracle: ORACLE_URL=oracle://user:password@localhost:1521/FREEPDB1
+use oracle
+t = read sql secret("ORACLE_URL") "select cast(12.50 as number(10,2)) as total, date '2026-01-05' as placed, timestamp '2026-01-05 10:00:00' as at, 1.5d as f, n'Zoë' as s, cast(null as varchar2(10)) as nothing, cast(:since as date) as since from dual" with { since: @2026-03-01 }
+expect count(t) == 1
+expect t.total == 12.50
+expect t.placed == @2026-01-05T00:00
+expect t.at == @2026-01-05T10:00
+expect t.f == float(1.5)
+expect t.s == "Zoë"
+expect t.since == @2026-03-01T00:00

@@ -1,0 +1,5 @@
+error: DuckDB: database file not found: tests/missing.duckdb; relative paths start from the folder sinew runs in
+ --> tests/missing-file.snw:2:5
+  |
+2 | t = read sql "duckdb:tests/missing.duckdb" "select 1"
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

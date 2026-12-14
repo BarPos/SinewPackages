@@ -37,8 +37,31 @@ sdk     = 1                                  # plugins: the plugin contract they
 
 Published versions never change. To withdraw one, add `yanked = true` to it: lockfiles that already pin it keep working, and new installs skip it.
 
+## Publishing a plugin
+
+C# plugins in `sources/` are built by the plugins workflow, which publishes each one with Native AOT on all six platforms, runs its `tests/` with the latest `sinew`, and runs the database plugins' `integration/` tests against MySQL, SQL Server and Oracle in containers. To release a plugin version:
+
+1. Raise `version` in the plugin's `sinew.toml`.
+2. Run the plugins workflow by hand with the plugin's name (Actions → plugins → Run workflow). Its last job packs the archive from the six builds and adds the `[[versions]]` entry.
+3. `scripts/publish_plugin.sh <plugin> <run-id>` downloads both, creates the release `<plugin>-<version>` with the archive, and copies the entry into `packages/<plugin>/package.toml`.
+4. Commit the entry and open a pull request.
+
+To build one platform locally: `scripts/build_plugin.sh <plugin> <platform>`, then `sinew test` in the plugin's folder. The plugins share `sources/Directory.Build.props` and the helpers in `sources/plugin-common/`.
+
 ## Packages
 
-| Package | What it does |
-| --- | --- |
-| [money-tools](sources/money-tools) | VAT, net and gross amounts, and percentage change |
+| Package | Kind | What it does |
+| --- | --- | --- |
+| [money-tools](sources/money-tools) | Sinew | VAT, net and gross amounts, and percentage change |
+| [sqlserver](sources/sqlserver) | plugin | `read sql` on Microsoft SQL Server and Azure SQL |
+| [mysql](sources/mysql) | plugin | `read sql` on MySQL and MariaDB |
+| [oracle](sources/oracle) | plugin | `read sql` on Oracle |
+| [duckdb](sources/duckdb) | plugin | `read sql` on DuckDB files, and Parquet, CSV and JSON files through DuckDB |
+| [ods](sources/ods) | plugin | `read ods`: OpenDocument spreadsheets |
+| [xml](sources/xml) | plugin | `read xml`: repeated XML elements as rows |
+| [fixed-width](sources/fixed-width) | plugin | `read fwf`: fixed-width text files |
+| [dbf](sources/dbf) | plugin | `read dbf`: dBase and FoxPro tables |
+| [stata](sources/stata) | plugin | `read dta`: Stata data files |
+| [spss](sources/spss) | plugin | `read sav`: SPSS .sav and .zsav files |
+
+The database plugins need a `sinew` that knows plugin contract 2.

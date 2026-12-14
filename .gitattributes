@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.ods binary
+*.dbf binary
+*.dbt binary
+*.fpt binary
+*.dta binary
+*.sav binary
+*.zsav binary
+*.duckdb binary

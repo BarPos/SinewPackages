@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>duckdb</AssemblyName>
+    <RootNamespace>SinewPlugins.DuckDb</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DuckDB.NET.Data.Full" Version="2.0.1" />
+  </ItemGroup>
+
+</Project>

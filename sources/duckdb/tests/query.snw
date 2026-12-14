@@ -1,0 +1,5 @@
+use duckdb
+t = read sql "duckdb::memory:" "select 1::INTEGER as n, 2.5::DOUBLE as f, 3.25::DECIMAL(10,2) as d, 'Zoë' as s, DATE '2026-01-02' as day, TIMESTAMP '2026-01-02 03:04:05' as ts, true as ok, NULL::VARCHAR as nothing, $since::DATE as since" with { since: @2026-03-01 }
+show t
+sales = read sql "duckdb::memory:" "select region, sum(amount) as total from read_csv('tests/sales.csv') group by region order by region"
+show sales

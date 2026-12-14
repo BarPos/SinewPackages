@@ -1,0 +1,8 @@
+[plugin]
+name        = "oracle"
+version     = "0.1.0"
+program     = "oracle"
+description = "Query Oracle databases with read sql"
+licence     = "MIT"
+sdk         = 2
+

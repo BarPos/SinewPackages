@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>stata</AssemblyName>
+    <RootNamespace>SinewPlugins.Stata</RootNamespace>
+  </PropertyGroup>
+
+</Project>

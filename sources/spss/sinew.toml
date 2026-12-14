@@ -1,0 +1,7 @@
+[plugin]
+name        = "spss"
+version     = "0.1.0"
+program     = "spss"
+description = "Read SPSS .sav and .zsav data files with read sav, value labels included"
+licence     = "MIT"
+

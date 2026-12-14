@@ -1,0 +1,5 @@
+error: SQL Server: this connection is not a valid address; write it as sqlserver://user:${DB_PASSWORD}@host:1433/database
+ --> tests/connection.snw:2:5
+  |
+2 | t = read sql "sqlserver://" "select 1"
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,0 +1,15 @@
+bank · 3 rows × 4 columns · from fwf:bank.txt
+ACCOUNT   AMOUNT  BOOKED      NAME
+text      number  date        text
+-------  -------  ----------  ------------
+A001       12.50  2026-01-05  Ada Lovelace
+A002     1250.00  2026-01-06  Grace Hopper
+A003       -3.25  2026-01-07  Alan Turing
+1259.25
+packed · 2 rows × 3 columns · from fwf:packed.txt
+account  cents      month
+text     text      number
+-------  --------  ------
+A001     00001250  202601
+A002     00000325  202602
+["A001", "A002"]

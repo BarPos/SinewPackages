@@ -1,0 +1,227 @@
+name: plugins
+
+# Builds every C# plugin in sources/ with Native AOT for the six platforms sinew runs on, runs each
+# plugin's tests with the latest sinew, and runs the database plugins against real servers.
+# Run it by hand with a plugin's name to also pack that plugin's archive and registry entry; then
+# scripts/publish_plugin.sh uploads the release (see README.md).
+
+on:
+  push:
+    branches: [main]
+    paths: ["sources/**", "scripts/build_plugin.sh", ".github/workflows/plugins.yml"]
+  pull_request:
+    paths: ["sources/**", "scripts/build_plugin.sh", ".github/workflows/plugins.yml"]
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin to pack for release (its folder in sources/); leave empty to only build and test
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: win-arm64
+            os: windows-11-arm
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: osx-arm64
+            os: macos-latest
+          - rid: osx-x64
+            os: macos-26-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish Native AOT
+        shell: bash
+        run: scripts/build_plugin.sh all ${{ matrix.rid }}
+
+      - name: Each program starts and describes itself
+        shell: bash
+        run: |
+          for folder in sources/*/bin/${{ matrix.rid }}; do
+            plugin="$(basename "$(dirname "$(dirname "$folder")")")"
+            program="$(sed -n 's/^program *= *"\(.*\)"/\1/p' "sources/$plugin/sinew.toml")"
+            exe="$folder/$program"
+            [ -f "$exe.exe" ] && exe="$exe.exe"
+            echo "$plugin: $("$exe" --describe)"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugins-${{ matrix.rid }}
+          path: sources/*/bin/${{ matrix.rid }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    name: Test (${{ matrix.rid }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: win-x64
+            os: windows-latest
+          - rid: osx-arm64
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugins-${{ matrix.rid }}
+          path: sources
+
+      - name: Install sinew (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install sinew (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:SINEW_INSTALL_SCOPE = 'User'
+          irm https://github.com/BarPos/Sinew/releases/latest/download/install.ps1 | iex
+          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Programs\Sinew"
+
+      - name: Run each plugin's tests
+        shell: bash
+        run: |
+          sinew --version
+          status=0
+          for manifest in sources/*/sinew.toml; do
+            folder="$(dirname "$manifest")"
+            grep -q '^\[plugin\]' "$manifest" || continue
+            [ -d "$folder/tests" ] || continue
+            echo "== $(basename "$folder")"
+            (cd "$folder" && sinew test) || status=1
+          done
+          exit $status
+
+  databases:
+    name: Databases
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: sinew-ci-Pass1
+          MYSQL_DATABASE: sinew
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -psinew-ci-Pass1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: sinew-ci-Pass1
+        ports: ["1433:1433"]
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env:
+          ORACLE_PASSWORD: sinew-ci-Pass1
+          APP_USER: sinew
+          APP_USER_PASSWORD: sinew-ci-Pass1
+        ports: ["1521:1521"]
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s --health-timeout 5s --health-retries 30
+    env:
+      MYSQL_URL: mysql://root:sinew-ci-Pass1@127.0.0.1:3306/sinew
+      SQLSERVER_URL: sqlserver://sa:sinew-ci-Pass1@127.0.0.1:1433/master?trustServerCertificate=true
+      ORACLE_URL: oracle://sinew:sinew-ci-Pass1@127.0.0.1:1521/FREEPDB1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugins-linux-x64
+          path: sources
+
+      - name: Install sinew
+        run: |
+          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Wait for SQL Server
+        run: |
+          for i in $(seq 1 60); do
+            (echo > /dev/tcp/127.0.0.1/1433) 2>/dev/null && sleep 10 && exit 0
+            sleep 2
+          done
+          echo "SQL Server did not start" >&2
+          exit 1
+
+      - name: Query each database
+        run: |
+          status=0
+          for plugin in mysql sqlserver oracle; do
+            echo "== $plugin"
+            (cd "sources/$plugin" && sinew test integration) || status=1
+          done
+          exit $status
+
+  pack:
+    name: Pack ${{ inputs.plugin }}
+    if: github.event_name == 'workflow_dispatch' && inputs.plugin != ''
+    needs: [build, test, databases]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: plugins-*
+          path: sources
+          merge-multiple: true
+
+      - name: Install sinew
+        run: |
+          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Pack the archive and the registry entry
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
+          test -f "sources/$PLUGIN/sinew.toml" || { echo "no plugin sources/$PLUGIN" >&2; exit 1; }
+          for rid in win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64; do
+            test -d "sources/$PLUGIN/bin/$rid" || { echo "no $rid build of $PLUGIN" >&2; exit 1; }
+          done
+          chmod +x sources/"$PLUGIN"/bin/*/* || true
+          (cd "sources/$PLUGIN" && sinew pack --registry "$GITHUB_WORKSPACE")
+          mkdir release
+          cp sources/"$PLUGIN"/.sinew/build/*.zip release/
+          cp "packages/$PLUGIN/package.toml" release/package.toml
+          ls -l release
+          cat release/package.toml
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ inputs.plugin }}
+          path: release/
+          if-no-files-found: error

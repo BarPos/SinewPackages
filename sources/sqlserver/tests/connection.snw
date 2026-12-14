@@ -1,0 +1,2 @@
+use sqlserver
+t = read sql "sqlserver://" "select 1"

@@ -1,0 +1,11 @@
+# Needs SQL Server: SQLSERVER_URL=sqlserver://sa:password@localhost:1433/master?trustServerCertificate=true
+use sqlserver
+t = read sql secret("SQLSERVER_URL") "select cast(12.50 as decimal(10,2)) as total, cast('2026-01-05' as date) as placed, cast('2026-01-05T10:00:00' as datetime2) as at, cast(1 as bit) as ok, cast(1.5 as float) as f, N'Zoë' as s, cast(null as nvarchar(10)) as nothing, cast(@since as date) as since" with { since: @2026-03-01 }
+expect count(t) == 1
+expect t.total == 12.50
+expect t.placed == @2026-01-05
+expect t.at == @2026-01-05T10:00
+expect t.ok
+expect t.f == float(1.5)
+expect t.s == "Zoë"
+expect t.since == @2026-03-01

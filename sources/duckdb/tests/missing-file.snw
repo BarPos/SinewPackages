@@ -1,0 +1,2 @@
+use duckdb
+t = read sql "duckdb:tests/missing.duckdb" "select 1"

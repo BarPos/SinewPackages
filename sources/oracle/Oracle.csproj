@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>oracle</AssemblyName>
+    <RootNamespace>SinewPlugins.Oracle</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- ODP.NET is not written for Native AOT; the parts sinew uses are tested after publishing -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL3000;IL2026;IL3050;IL2075;IL2070;IL2072</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
+  </ItemGroup>
+
+</Project>
