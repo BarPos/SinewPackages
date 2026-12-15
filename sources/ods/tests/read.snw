@@ -1,0 +1,6 @@
+use ods
+sales = read ods "sales.ods"
+show sales
+print(sum(sales.revenue))
+march = read ods "sales.ods" with { sheet: "March", range: "B3:C5" }
+show march

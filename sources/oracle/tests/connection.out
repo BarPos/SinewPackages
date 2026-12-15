@@ -1,0 +1,5 @@
+error: Oracle: this connection is not a valid address; write it as oracle://user:${DB_PASSWORD}@host:1521/service_name
+ --> tests/connection.snw:2:5
+  |
+2 | t = read sql "oracle://" "select 1"
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

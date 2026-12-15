@@ -1,0 +1,2 @@
+use oracle
+t = read sql "oracle://" "select 1"

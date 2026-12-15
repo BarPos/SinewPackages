@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shop xmlns="urn:example:shop">
+  <name>Corner shop</name>
+  <orders>
+    <order id="1" status="paid">
+      <placed>2026-01-05</placed>
+      <customer><name>Ada</name><city>London</city></customer>
+      <total currency="EUR">12.50</total>
+      <item>tea</item>
+      <item>cake</item>
+    </order>
+    <order id="2" status="open">
+      <placed>2026-02-01</placed>
+      <customer><name>Grace</name><city>New York</city></customer>
+      <total currency="EUR">3.25</total>
+      <item>coffee</item>
+    </order>
+  </orders>
+</shop>

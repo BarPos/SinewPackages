@@ -1,0 +1,8 @@
+[plugin]
+name        = "duckdb"
+version     = "0.1.0"
+program     = "duckdb"
+description = "Query DuckDB files with read sql, including Parquet, CSV and JSON files through DuckDB"
+licence     = "MIT"
+sdk         = 2
+

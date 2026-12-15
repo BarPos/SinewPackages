@@ -1,0 +1,7 @@
+[plugin]
+name        = "fixed-width"
+version     = "0.1.0"
+program     = "fixed-width"
+description = "Read fixed-width text files, such as mainframe and bank exports, with read fwf"
+licence     = "MIT"
+

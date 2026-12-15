@@ -1,0 +1,10 @@
+note: read database: 1 row, 9 columns
+t · 1 row × 9 columns · from DuckDB
+     n      f       d  s     day         ts                   ok    nothing  since
+number  float  number  text  date        datetime             bool  text?    date
+------  -----  ------  ----  ----------  -------------------  ----  -------  ----------
+     1    2.5    3.25  Zoë   2026-01-02  2026-01-02 03:04:05  true  missing  2026-03-01
+note: read database: 2 rows, 2 columns
+sales · bars: total by region
+North  █████████████████████████████████████████████████████████████████▍ 19.5
+South  ██████████▉ 3.25

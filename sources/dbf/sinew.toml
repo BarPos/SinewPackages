@@ -1,0 +1,7 @@
+[plugin]
+name        = "dbf"
+version     = "0.1.0"
+program     = "dbf"
+description = "Read dBase, FoxPro and Visual FoxPro .dbf tables with read dbf"
+licence     = "MIT"
+

@@ -1,0 +1,8 @@
+[plugin]
+name        = "mysql"
+version     = "0.1.0"
+program     = "mysql"
+description = "Query MySQL and MariaDB databases with read sql"
+licence     = "MIT"
+sdk         = 2
+

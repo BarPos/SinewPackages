@@ -1,0 +1,33 @@
+<Project>
+
+  <!--
+    Settings shared by the C# plugins in sources/. Each plugin is a console program that sinew starts and
+    talks to over standard input and output (see BarPos.Sinew.Sdk). Plugins are built with Native AOT, one
+    build per platform, into bin/<platform>/ (scripts/build_plugin.sh).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- database drivers carry their own trim and AOT warnings; each plugin is tested after publishing -->
+    <WarningsNotAsErrors>IL2104;IL3053</WarningsNotAsErrors>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- obj/ and the dotnet build output stay out of bin/, which holds only the published platform builds -->
+    <BaseOutputPath>$(MSBuildProjectDirectory)/.build/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/.build/obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The newest SDK: plugins that add databases need plugin contract 2. -->
+    <PackageReference Include="BarPos.Sinew.Sdk" Version="*" />
+    <Compile Include="$(MSBuildThisFileDirectory)plugin-common/*.cs" LinkBase="Common" />
+  </ItemGroup>
+
+</Project>

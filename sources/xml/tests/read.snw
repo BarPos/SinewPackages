@@ -1,0 +1,6 @@
+use xml
+orders = read xml "orders.xml"
+show orders
+print(sum(orders.total))
+same = read xml "orders.xml" with { rows: "shop/orders/order" }
+print(count(same))

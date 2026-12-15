@@ -1,0 +1,15 @@
+customers · 3 rows × 6 columns · from dbf:customers.dbf
+name   city      balance  joined      active   notes
+text   text       number  date?       bool?    text?
+-----  --------  -------  ----------  -------  --------------
+Ada    London    1250.50  2026-01-05  true     first customer
+Grace  New York    -3.25  2026-02-01  false    missing
+Zoë    Kraków       0.00  missing     missing  accents: łódź
+1247.25
+4
+ledger · 2 rows × 4 columns · from dbf:ledger.dbf
+    id     amount  at                 rate
+number     number  datetime          float
+------  ---------  ----------------  -----
+     1    12.5000  2026-03-01 14:30   0.23
+     2  1000.0001  2026-03-02 08:00   0.08

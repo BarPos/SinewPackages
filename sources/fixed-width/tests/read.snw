@@ -1,0 +1,8 @@
+use fixed_width
+bank = read fwf "bank.txt" with { skip: 1 }
+show bank
+print(sum(bank.AMOUNT))
+packed = read fwf "packed.txt" with { columns: { account: "1-4", cents: "5-12", month: "13-18" } }
+show packed
+widths = read fwf "packed.txt" with { widths: [4, 8, 6], names: ["account", "cents", "month"] }
+print(widths.account)

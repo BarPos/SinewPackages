@@ -1,0 +1,5 @@
+error: MySQL: this connection is not a valid address; write it as mysql://user:${DB_PASSWORD}@host:3306/database
+ --> tests/connection.snw:2:5
+  |
+2 | t = read sql "mysql://" "select 1"
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

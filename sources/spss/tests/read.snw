@@ -1,0 +1,10 @@
+use spss
+survey = read sav "survey.sav"
+show survey
+rows = read sav "survey-rows.sav"
+print(rows.satisfaction, rows.income == survey.income, rows.comment == survey.comment)
+zipped = read sav "survey.zsav"
+print(zipped.name, zipped.born, zipped.seen)
+codes = read sav "survey.sav" with { labels: false }
+print(codes.satisfaction)
+print(spss.labels("tests/survey.sav"))
