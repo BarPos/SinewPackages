@@ -27,7 +27,8 @@ invoices = read sql erp "select invoice_no, amount, issued from invoices where i
 | `oracle://user:${PASSWORD}@host:1521/service_name` | a URL (EZConnect); options after `?` are ODP.NET settings |
 | `oracle:User Id=…;Password=${PASSWORD};Data Source=…` | ODP.NET's own connection string, also for TNS names |
 
-Parameters after `with` are written `:name`. Oracle `DATE` values hold a time of day, so they become
+Parameters after `with` are written `:name`. Oracle returns unquoted column names in capitals; they
+become lower case (`TOTAL` is `total`), while quoted names with lower-case letters keep their case. Oracle `DATE` values hold a time of day, so they become
 date-times; `NUMBER` values are exact numbers.
 
 ## Building

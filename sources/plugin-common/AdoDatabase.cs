@@ -31,6 +31,9 @@ public abstract class AdoDatabase : IDatabase
     /// <summary>False for databases whose DATE type also holds a time of day, such as Oracle: those become date-times.</summary>
     protected virtual bool DateTypeIsDateOnly => true;
 
+    /// <summary>The column name Sinew code uses for a name the database returned.</summary>
+    protected virtual string ColumnName(string name) => name;
+
     /// <summary>Turns a driver value that the general rules do not cover into a Sinew value.</summary>
     protected virtual object? Convert(object value) => value.ToString();
 
@@ -94,7 +97,7 @@ public abstract class AdoDatabase : IDatabase
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < count; i++)
         {
-            string name = reader.GetName(i);
+            string name = ColumnName(reader.GetName(i));
             if (string.IsNullOrWhiteSpace(name))
             {
                 name = $"column{i + 1}";

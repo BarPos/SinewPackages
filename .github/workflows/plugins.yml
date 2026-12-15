@@ -8,9 +8,9 @@ name: plugins
 on:
   push:
     branches: [main]
-    paths: ["sources/**", "scripts/build_plugin.sh", ".github/workflows/plugins.yml"]
+    paths: ["sources/**", "scripts/build_plugin.sh", "scripts/install_sinew.sh", ".github/workflows/plugins.yml"]
   pull_request:
-    paths: ["sources/**", "scripts/build_plugin.sh", ".github/workflows/plugins.yml"]
+    paths: ["sources/**", "scripts/build_plugin.sh", "scripts/install_sinew.sh", ".github/workflows/plugins.yml"]
   workflow_dispatch:
     inputs:
       plugin:
@@ -92,19 +92,11 @@ jobs:
           name: plugins-${{ matrix.rid }}
           path: sources
 
-      - name: Install sinew (macOS, Linux)
-        if: runner.os != 'Windows'
-        run: |
-          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Install sinew (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $env:SINEW_INSTALL_SCOPE = 'User'
-          irm https://github.com/BarPos/Sinew/releases/latest/download/install.ps1 | iex
-          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Programs\Sinew"
+      - name: Install sinew
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/install_sinew.sh ${{ matrix.rid }}
 
       - name: Run each plugin's tests
         shell: bash
@@ -163,9 +155,9 @@ jobs:
           path: sources
 
       - name: Install sinew
-        run: |
-          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/install_sinew.sh linux-x64
 
       - name: Wait for SQL Server
         run: |
@@ -200,9 +192,9 @@ jobs:
           merge-multiple: true
 
       - name: Install sinew
-        run: |
-          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/install_sinew.sh linux-x64
 
       - name: Pack the archive and the registry entry
         env:

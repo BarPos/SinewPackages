@@ -28,6 +28,11 @@ public sealed class OracleDatabase : AdoDatabase
 
     protected override string ParameterPrefix => "";
 
+    // Oracle returns unquoted names in capitals (TOTAL); Sinew code reads them in lower case. Quoted
+    // names with lower-case letters ("Total") keep their case.
+    protected override string ColumnName(string name)
+        => name.Any(char.IsLower) ? name : name.ToLowerInvariant();
+
     // an Oracle DATE has a time of day too
     protected override bool DateTypeIsDateOnly => false;
 
