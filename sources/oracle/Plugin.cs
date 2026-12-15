@@ -73,10 +73,13 @@ public sealed class OracleDatabase : AdoDatabase
         }
     }
 
-    // ODP.NET reports NUMBER(p,s) with a small precision as a .NET double; NUMBER is exact, so keep it a number.
-    // BINARY_FLOAT and BINARY_DOUBLE stay floats.
+    // ODP.NET reads NUMBER(p,s) with a small precision as a .NET double or single (type name "Double" or "Single");
+    // NUMBER is exact, so keep it a number. BINARY_FLOAT and BINARY_DOUBLE (type names "BinaryFloat", "BinaryDouble")
+    // stay floats.
     protected override string ColumnKind(string kind, string typeName) =>
-        typeName.ToLowerInvariant() is "decimal" or "number" or "int16" or "int32" or "int64" ? "number" : kind;
+        typeName.ToLowerInvariant() is "decimal" or "double" or "single" or "byte" or "int16" or "int32" or "int64"
+            ? "number"
+            : kind;
 
     protected override object? Convert(object value) => value switch
     {
