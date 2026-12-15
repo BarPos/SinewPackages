@@ -1,0 +1,10 @@
+name        = "dbf"
+description = "Read dBase, FoxPro and Visual FoxPro .dbf tables with read dbf"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/dbf-0.1.0/dbf-0.1.0.zip"
+sha256  = "b0c880d6f157fb983db680556c754ed3968c00164309ef2e95dfd152d1c78bd1"
+sdk     = 1

@@ -1,0 +1,10 @@
+name        = "spss"
+description = "Read SPSS .sav and .zsav data files with read sav, value labels included"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/spss-0.1.0/spss-0.1.0.zip"
+sha256  = "ed1aee84450c1bbd00f499cbdb1abfcfc0a011f37bf585cbe900dc25facd99d3"
+sdk     = 1

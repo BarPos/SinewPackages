@@ -1,0 +1,10 @@
+name        = "sqlserver"
+description = "Query Microsoft SQL Server and Azure SQL databases with read sql"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/sqlserver-0.1.0/sqlserver-0.1.0.zip"
+sha256  = "aa1fc981b1da2ac8c5ddb52696667bb2d84ee2a4b218d8704cc7a3a3b6041830"
+sdk     = 2

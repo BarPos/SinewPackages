@@ -1,0 +1,10 @@
+name        = "oracle"
+description = "Query Oracle databases with read sql"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/oracle-0.1.0/oracle-0.1.0.zip"
+sha256  = "8fbd0cd8912b1e3e07500757002ac7c9a909f7c97ffb49a0188df472ee892fcd"
+sdk     = 2
