@@ -1,0 +1,10 @@
+name        = "fixed-width"
+description = "Read fixed-width text files, such as mainframe and bank exports, with read fwf"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/fixed-width-0.1.0/fixed-width-0.1.0.zip"
+sha256  = "5f3ed7b8cc4ca084cdc7475bba471c8c3eb0292a1d611e80b8e9042b8df88436"
+sdk     = 1

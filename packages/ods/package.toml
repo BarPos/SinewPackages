@@ -1,0 +1,10 @@
+name        = "ods"
+description = "Read OpenDocument spreadsheets (.ods, from LibreOffice and others) with read ods"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/ods-0.1.0/ods-0.1.0.zip"
+sha256  = "3766fc351825181373c62fc1e9779a9a0a21518ddb4eeab25bbe48fe4463c6a1"
+sdk     = 1

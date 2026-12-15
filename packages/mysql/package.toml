@@ -1,0 +1,10 @@
+name        = "mysql"
+description = "Query MySQL and MariaDB databases with read sql"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/mysql-0.1.0/mysql-0.1.0.zip"
+sha256  = "6f8dd236eed2ace1ab5ec96c6d4ac8b2b0e9f2bf0d308a1ee52c72983b47a7cd"
+sdk     = 2

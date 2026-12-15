@@ -1,0 +1,10 @@
+name        = "xml"
+description = "Read repeated elements of XML files as tables with read xml"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/xml-0.1.0/xml-0.1.0.zip"
+sha256  = "21268fa3f451660e8bf529e5b0a89b7d86b6a7e4c9fbb6cda140833b04194c32"
+sdk     = 1

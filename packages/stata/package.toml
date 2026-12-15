@@ -1,0 +1,10 @@
+name        = "stata"
+description = "Read Stata .dta data files with read dta, value labels included"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/stata-0.1.0/stata-0.1.0.zip"
+sha256  = "e75acef3a519be5c827f57b91f98c128fd622ac1f5f34bd97eba7436c9f75445"
+sdk     = 1
