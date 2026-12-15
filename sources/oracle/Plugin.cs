@@ -73,6 +73,11 @@ public sealed class OracleDatabase : AdoDatabase
         }
     }
 
+    // ODP.NET reports NUMBER(p,s) with a small precision as a .NET double; NUMBER is exact, so keep it a number.
+    // BINARY_FLOAT and BINARY_DOUBLE stay floats.
+    protected override string ColumnKind(string kind, string typeName) =>
+        typeName.ToLowerInvariant() is "decimal" or "number" or "int16" or "int32" or "int64" ? "number" : kind;
+
     protected override object? Convert(object value) => value switch
     {
         OracleDecimal { IsNull: false } d => OracleDecimal.SetPrecision(d, 28).Value,

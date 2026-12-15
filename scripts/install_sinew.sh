@@ -19,7 +19,12 @@ if command -v sha256sum >/dev/null 2>&1; then
 else
   grep " $archive\$" SHA256SUMS | shasum -a 256 -c -
 fi
-unzip -q -o "$archive"
+if command -v unzip >/dev/null 2>&1; then
+  unzip -q -o "$archive"
+else
+  # Git Bash on Windows runners has no unzip
+  powershell -NoProfile -Command "Expand-Archive -Force -Path '$archive' -DestinationPath ."
+fi
 [ -f sinew ] && chmod +x sinew
 if [ -n "${GITHUB_PATH:-}" ]; then
   if command -v cygpath >/dev/null 2>&1; then

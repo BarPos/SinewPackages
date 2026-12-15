@@ -110,7 +110,7 @@ public abstract class AdoDatabase : IDatabase
             }
 
             names.Add(unique);
-            kinds[i] = Kind(reader, i, DateTypeIsDateOnly);
+            kinds[i] = ColumnKind(Kind(reader, i, DateTypeIsDateOnly), SafeTypeName(reader, i));
         }
 
         var rows = new List<IReadOnlyList<object?>>();
@@ -135,6 +135,21 @@ public abstract class AdoDatabase : IDatabase
         }
 
         return new SinewTable([.. names.Select((n, i) => new SinewColumn(n, kinds[i]))], rows);
+    }
+
+    /// <summary>Lets a database correct the kind guessed from the driver's .NET type, using the database's type name.</summary>
+    protected virtual string ColumnKind(string kind, string typeName) => kind;
+
+    private static string SafeTypeName(DbDataReader reader, int i)
+    {
+        try
+        {
+            return reader.GetDataTypeName(i) ?? "";
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or IndexOutOfRangeException)
+        {
+            return "";
+        }
     }
 
     private static string Kind(DbDataReader reader, int i, bool dateIsDateOnly)
