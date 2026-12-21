@@ -1,0 +1,3 @@
+use charts
+scores = read csv "scores.csv"
+chart(scores, x: team, y: score) + charts.box(colour: shift) | save "out/bad.svg"

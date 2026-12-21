@@ -1,0 +1,7 @@
+[plugin]
+name        = "charts"
+version     = "0.1.0"
+program     = "charts"
+description = "More chart marks: box plots, violins, densities, smoothed trends, bands, candles, waterfalls, lollipops and dumbbells"
+licence     = "MIT"
+sdk         = 3
