@@ -1,0 +1,38 @@
+use documents
+
+unit zl = currency "PLN"
+sales = read csv "sales.csv" as { total: zl dec(2) }
+totals = sales | group by region | summarize total = sum(total), orders = sum(orders)
+
+review = report "Quarterly review" do
+  text "This review covers paid orders only.^[Refunds are left out.] Revenue by month is in @fig:trend and the totals by region in @tab:totals. The trend is $y = a + b x$, smoothed as in [@cleveland79] and drawn as [@tufte83] suggests. Questions go to @sales, and $5 or $6 stays text."
+  section "Method <sec:method>" do
+    text "Each fitted value is a weighted sum of nearby points:"
+    show documents.math("hat(y)_i = sum_(j=1)^n w_(i j) y_j", label: "eq:loess")
+    text "@eq:loess gives nearer points more weight."
+  end
+  section "Results" do
+    show documents.figure(chart(sales, x: month, y: total) + line(color: region), caption: "Revenue by month", label: "fig:trend")
+    show documents.figure(totals, caption: "Totals by region", label: "tab:totals")
+    text "@sec:method explains the smoothing."
+  end
+end
+
+# sinew test runs plugins in the plugin's folder, and the bibliography is read from where sinew runs
+options = { author: ["Ana Nowak", "Jan Kowalski"], date: @2026-03-31, abstract: "A short look at *paid* revenue.", bibliography: "tests/references.bib" }
+review | save "out/review.pdf" with options
+review | save "out/review.docx" with options
+review | save "out/review.html" with options
+review | save "out/review.typ" with options
+review | save "out/book.pdf" with { template: "report", author: "Analytics team", style: "apa", bibliography: "tests/references.bib", header: "Quarterly review", footer: "Internal" }
+
+letter = report "Price change" do
+  text "Dear customer,"
+  text "From 1 April our prices change as the table shows."
+  show totals
+  text "Kind regards,"
+end
+letter | save "out/letter.pdf" with { template: "letter", from: ["Sinew Ltd", "1 Main Street"], to: ["Ana Nowak", "2 Side Road"], date: @2026-03-01, signature: "Jan Kowalski" }
+letter | save "out/memo.docx" with { template: "memo", to: "All staff", from: "Finance", subject: "Price change", date: @2026-03-01 }
+totals | save "out/totals.pdf"
+print(documents.toc())

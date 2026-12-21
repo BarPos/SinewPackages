@@ -1,0 +1,5 @@
+error: save .html: the bibliography has no entry 'clevland79'; did you mean 'cleveland79'?
+ --> tests/cite.snw:6:1
+  |
+6 | r | save "out/cites.html" with { bibliography: "tests/references.bib" }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

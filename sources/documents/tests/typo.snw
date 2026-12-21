@@ -1,0 +1,6 @@
+use documents
+
+r = report "Typos" do
+  text "See [@nobody]."
+end
+r | save "out/a.pdf" with { papr: "a4" }

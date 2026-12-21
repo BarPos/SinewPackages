@@ -1,0 +1,5 @@
+error: save .pdf: documents have no option 'papr'; did you mean 'paper'?
+ --> tests/typo.snw:6:1
+  |
+6 | r | save "out/a.pdf" with { papr: "a4" }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
