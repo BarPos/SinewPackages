@@ -36,3 +36,5 @@ sales
 
 trend = read json "trend.json"
 trend | tables.spark("weeks") | show
+table | save "out/table.xlsx"
+sales | tables.group_rows("region", subtotals: "sum") | tables.color("total") | save "out/groups.xlsx"
