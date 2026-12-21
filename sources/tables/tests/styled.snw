@@ -1,0 +1,38 @@
+use tables
+
+unit zl = currency "PLN"
+sales = read csv "sales.csv" as { total: zl dec(2) }
+
+table = sales
+  | tables.styled(title: "Paid revenue", subtitle: "January and February 2026")
+  | tables.spanner("Totals", ["total", "orders"])
+  | tables.label("region", "Region")
+  | tables.format("share", "percent")
+  | tables.footnote("Paid orders only.", "orders")
+  | tables.source("CRM export")
+  | tables.totals(["total", "orders"])
+show table
+
+sales
+  | tables.styled(title: "By region")
+  | tables.group_rows("region", subtotals: "sum")
+  | tables.hide("share")
+  | tables.format("total", "compact", places: 1)
+  | tables.highlight("orders", above: 15, bold: true)
+  | show
+
+sales | tables.bar("orders") | tables.move("orders", after: "region") | tables.hide(["month", "share"]) | show
+print(tables.rows(table) | count)
+
+table | save "out/table.html" with { interactive: true }
+table | save "out/table.md"
+sales
+  | tables.styled(title: "Colours")
+  | tables.color("total", scale: "green")
+  | tables.bar("orders", color: "orange")
+  | tables.highlight("region", equals: "South", row: true)
+  | tables.stripe()
+  | save "out/colours.html"
+
+trend = read json "trend.json"
+trend | tables.spark("weeks") | show

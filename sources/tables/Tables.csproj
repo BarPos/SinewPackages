@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>tables</AssemblyName>
+    <RootNamespace>SinewPlugins.Tables</RootNamespace>
+  </PropertyGroup>
+
+</Project>
