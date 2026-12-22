@@ -1,0 +1,56 @@
+note: sales.csv: 5 rows, 5 columns; delimiter ',', decimal point, UTF-8, header row
+Paid revenue
+January and February 2026
+──────────────────────────────────────────
+                      Totals
+               ────────────────────
+Region  month        total  orders¹  share
+──────────────────────────────────────────
+North   Jan    1,250.50 zl       12    31%
+North   Feb      980.00 zl        9    24%
+South   Jan    2,210.25 zl       20    45%
+South   Feb    1,875.00 zl       17    38%
+East    Jan      640.00 zl        6    16%
+──────────────────────────────────────────
+Total          6,955.75 zl       64
+──────────────────────────────────────────
+¹ Paid orders only.
+Source: CRM export
+By region
+──────────────────────────
+month        total  orders
+──────────────────────────
+North
+Jan        1.3K zl      12
+Feb       980.0 zl       9
+Subtotal   2.2K zl      21
+South
+Jan        2.2K zl      20
+Feb        1.9K zl      17
+Subtotal   4.1K zl      37
+East
+Jan       640.0 zl       6
+Subtotal  640.0 zl       6
+──────────────────────────
+──────────────────────────────────
+region         orders        total
+──────────────────────────────────
+North   12 ██████      1,250.50 zl
+North    9 ████▌         980.00 zl
+South   20 ██████████  2,210.25 zl
+South   17 ████████▌   1,875.00 zl
+East     6 ███           640.00 zl
+──────────────────────────────────
+5
+note: saved out/table.html (styled table)
+note: saved out/table.md (styled table)
+note: saved out/colours.html (styled table)
+note: read trend.json: 2 rows, 2 columns
+─────────────
+region  weeks
+─────────────
+North   ▁▃▂▇█
+South   █▆▅▃▁
+─────────────
+note: saved out/table.xlsx (styled table)
+note: saved out/groups.xlsx (styled table)

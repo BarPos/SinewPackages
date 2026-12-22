@@ -1,0 +1,3 @@
+use tables
+sales = read csv "sales.csv"
+sales | tables.hide("totl")
