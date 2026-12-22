@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>charts</AssemblyName>
+    <RootNamespace>SinewPlugins.Charts</RootNamespace>
+  </PropertyGroup>
+
+</Project>

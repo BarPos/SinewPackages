@@ -1,0 +1,28 @@
+use charts
+
+scores = read csv "scores.csv"
+prices = read csv "prices.csv"
+bridge = read csv "bridge.csv"
+
+box = chart(scores, x: team, y: score) + charts.box() | title "Scores"
+chart(scores, x: team) + charts.box(y: score) | save "out/box-channel.svg"
+show box
+box | save "out/box.svg"
+chart(scores, x: team, y: score, color: shift) + charts.box() | save "out/box-dodged.svg"
+chart(scores, x: team, y: score) + charts.violin() + charts.box(width: 0.15, outliers: false) | save "out/violin.svg"
+chart(scores, x: score, color: team) + charts.density() | save "out/density.svg"
+chart(scores, x: score) + charts.density(fill: true) | save "out/density-fill.svg"
+trend = chart(scores, x: month, y: score) + points() + charts.smooth()
+trend | save "out/smooth.svg"
+chart(scores, x: month, y: score, color: team) + charts.smooth(method: "loess") | save "out/loess.svg"
+chart(prices, x: day, y: close) + charts.band(ymin: low, ymax: high) + line() | save "out/band.svg"
+candles = chart(prices, x: day, open: open, high: high, low: low, close: close) + charts.candles() | title "March"
+show candles
+candles | save "out/candles.svg"
+chart(prices, x: day, open: open, high: high, low: low, close: close) + charts.ohlc() | save "out/ohlc.svg"
+show chart(bridge, x: step, y: change) + charts.waterfall() | title "Profit bridge"
+chart(bridge, x: step, y: change) + charts.waterfall() | save "out/waterfall.svg"
+chart(bridge, x: step, y: change) + charts.lollipop() | save "out/lollipop.svg"
+ranges = scores | group by team | summarize low = min(score), high = max(score)
+chart(ranges, x: low, x2: high, y: team) + charts.dumbbell() | save "out/dumbbell.svg"
+chart(scores, x: team, y: score) + charts.box() | facet by shift | save "out/box-facets.png"
