@@ -1,0 +1,6 @@
+note: scores.csv: 91 rows, 4 columns; delimiter ',', decimal point, UTF-8, header row
+error: charts.box() has no channel 'colour'
+ --> tests/options.snw:3:47
+  |
+3 | chart(scores, x: team, y: score) + charts.box(colour: shift) | save "out/bad.svg"
+  |                                               ^^^^^^^^^^^^^ did you mean 'color'?
