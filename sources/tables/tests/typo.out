@@ -1,0 +1,6 @@
+note: sales.csv: 5 rows, 5 columns; delimiter ',', decimal point, UTF-8, header row
+error: tables.hide: there is no column 'totl'; did you mean 'total'?
+ --> tests/typo.snw:3:1
+  |
+3 | sales | tables.hide("totl")
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -63,6 +63,7 @@ To build one platform locally: `scripts/build_plugin.sh <plugin> <platform>`, th
 | [dbf](sources/dbf) | plugin | `read dbf`: dBase and FoxPro tables |
 | [stata](sources/stata) | plugin | `read dta`: Stata data files |
 | [spss](sources/spss) | plugin | `read sav`: SPSS .sav and .zsav files |
+| [tables](sources/tables) | plugin | publication-ready tables: titles, spanners, number formats, colour rules, totals and footnotes |
 | [documents](sources/documents) | plugin | reports and notebooks as PDF (with Typst), Word, HTML and Typst, with maths, references and citations |
 
 The database plugins need a `sinew` that knows plugin contract 2; documents needs contract 3.
