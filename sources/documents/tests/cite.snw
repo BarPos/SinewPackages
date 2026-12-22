@@ -1,0 +1,6 @@
+use documents
+
+r = report "Cites" do
+  text "As shown in [@clevland79]."
+end
+r | save "out/cites.html" with { bibliography: "tests/references.bib" }

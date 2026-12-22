@@ -6,7 +6,8 @@
 #   scripts/build_plugin.sh all linux-x64
 #
 # Platforms: win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64. Native AOT builds a platform on
-# its own operating system, so the plugins workflow builds each one on a matching runner.
+# its own operating system, so the plugins workflow builds each one on a matching runner. A plugin with
+# an executable bundle.sh runs it afterwards to add other programs to the build.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -46,4 +47,8 @@ for name in "${plugins[@]}"; do
   # only the program and the native libraries it loads go into the archive
   find "$folder/bin/$platform" -type f \( -name '*.pdb' -o -name '*.dbg' -o -name '*.dsym' -o -name '*.xml' \) -delete
   find "$folder/bin/$platform" -depth -type d -name '*.dSYM' -exec rm -rf {} +
+  # a plugin can bring other programs along, such as the Typst that documents uses
+  if [ -x "$folder/bundle.sh" ]; then
+    "$folder/bundle.sh" "$platform" "$folder/bin/$platform"
+  fi
 done
