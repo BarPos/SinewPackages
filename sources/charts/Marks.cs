@@ -320,15 +320,20 @@ public sealed class DensityMark : ChartMark
 {
     public override string Name => "density";
 
-    public override IReadOnlyList<string> Channels => ["x", "color?"];
+    public override IReadOnlyList<string> Channels => ["x", "y?", "color?"];
 
-    protected override string[] Options => ["adjust", "fill"];
+    protected override string[] Options => ["adjust", "fill", "ridge", "overlap"];
 
     protected override IReadOnlyList<MarkLayer> Draw(Input input, IReadOnlyDictionary<string, object?> options)
     {
         NeedNumbers(input, "x");
         double adjust = Number(options, "adjust", 1, 0.05, 20);
         bool fill = Flag(options, "fill", false);
+        if (Flag(options, "ridge", false) || input.Has("y"))
+        {
+            return Ridges(input, adjust, Number(options, "overlap", 1.5, 0.2, 5));
+        }
+
         var x = Values.AsDateTime(input.Column("x"));
         var curves = Keep(new Output().Like("x", x).Add(new SinewColumn("density", "float")).Text("group"), input);
         int id = 0;
@@ -364,6 +369,52 @@ public sealed class DensityMark : ChartMark
         return fill
             ? [Layer("shape", curves, input, encodings, new() { ["opacity"] = 0.35m })]
             : [Layer("line", curves, input, encodings)];
+    }
+
+    /// <summary>Ridgelines: one filled curve per category of y, each in its own row, overlapping the row above.</summary>
+    private static IReadOnlyList<MarkLayer> Ridges(Input input, double adjust, double overlap)
+    {
+        if (!input.Has("y"))
+        {
+            throw new SinewPluginException("ridge: true needs a category column on y, one ridge per category: chart(t, x: score, y: team)");
+        }
+
+        NeedCategories(input, "y");
+        var x = Values.AsDateTime(input.Column("x"));
+        var curves = new List<(Group Group, List<(double X, double Density)> Density)>();
+        foreach (var group in input.Groups("facet", "y", "color"))
+        {
+            var values = Sorted(input, group.Rows, "x");
+            if (values.Length < 2)
+            {
+                continue;
+            }
+
+            double bandwidth = Stats.Bandwidth(values, adjust);
+            curves.Add((group, Stats.Density(values, bandwidth, values[0] - (2 * bandwidth), values[^1] + (2 * bandwidth), 128)));
+        }
+
+        double peak = curves.SelectMany(c => c.Density).Select(d => d.Density).DefaultIfEmpty(1).Max();
+        var shapes = Keep(new Output().Like("x", x).Like("y", input.Column("y")).Number("dy").Text("group"), input);
+        int id = 0;
+        foreach (var (group, density) in curves)
+        {
+            var keys = input.Keys(group.Rows[0]);
+            object? category = input.Get(group.Rows[0], "y");
+            string g = (id++).ToString(CultureInfo.InvariantCulture);
+            const decimal Baseline = 0.45m;
+            shapes.Row(With(input, keys, Values.FromDouble(density[0].X, x), category, Baseline, g));
+            foreach (var (v, d) in density)
+            {
+                var dy = Baseline - (decimal)Math.Round(d / peak * overlap, 6);
+                shapes.Row(With(input, keys, Values.FromDouble(v, x), category, dy, g));
+            }
+
+            shapes.Row(With(input, keys, Values.FromDouble(density[^1].X, x), category, Baseline, g));
+        }
+
+        var encodings = new Dictionary<string, string> { ["x"] = "x", ["y"] = "y", ["dy"] = "dy", ["group"] = "group" };
+        return [Layer("shape", shapes, input, encodings, new() { ["opacity"] = 0.8m })];
     }
 }
 

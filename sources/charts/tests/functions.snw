@@ -1,0 +1,16 @@
+use charts
+
+scores = read csv "scores.csv"
+trend = chart(scores, x: month, y: score, color: team) + points()
+trend | charts.annotate(3, 90, "new coach") | save "out/annotate.svg"
+trend | charts.highlight("North") | save "out/highlight.svg"
+trend | charts.palette("okabe-ito") | save "out/palette.svg"
+trend | charts.theme("night") | save "out/theme-night.svg"
+trend | charts.theme("minimal") | charts.legend("bottom") | save "out/legend.svg"
+trend | charts.axis("y", suffix: " pts") | save "out/axis.svg"
+trend | charts.palette(["#000000", "orange"]) | charts.axis("both", places: 1) | save "out/palette-list.svg"
+chart(scores, x: team, y: score) + bars() | charts.animate("month", seconds: 0.5) | save "out/animate.svg"
+chart(scores, x: team, y: score) + bars() | charts.animate("month") | save "out/animate.png"
+web = trend | charts.interactive()
+web | save "out/interactive.html"
+show web

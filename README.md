@@ -64,7 +64,7 @@ To build one platform locally: `scripts/build_plugin.sh <plugin> <platform>`, th
 | [stata](sources/stata) | plugin | `read dta`: Stata data files |
 | [spss](sources/spss) | plugin | `read sav`: SPSS .sav and .zsav files |
 | [tables](sources/tables) | plugin | publication-ready tables: titles, spanners, number formats, colour rules, icons, totals and footnotes; rollups, crosstabs, fuzzy and as-of joins |
-| [charts](sources/charts) | plugin | more chart marks: box plots, violins, densities, smoothed trends, candles, waterfalls, lollipops and dumbbells |
+| [charts](sources/charts) | plugin | more charts: box plots, violins, ridgelines, trends, candles, waterfalls, bullets, gantt, calendars, treemaps, sunbursts, sankeys, funnels, radar charts and maps; annotate, highlight, theme, animate and interactive charts |
 | [documents](sources/documents) | plugin | reports and notebooks as PDF (with Typst), Word, HTML and Typst, with maths, references and citations |
 
-The database plugins need a `sinew` that knows plugin contract 2; charts, tables and documents need contract 3.
+The database plugins need a `sinew` that knows plugin contract 2; tables and documents need contract 3, and charts 0.2 contract 4.

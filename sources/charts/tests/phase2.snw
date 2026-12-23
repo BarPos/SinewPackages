@@ -1,0 +1,27 @@
+use charts
+
+scores = read csv "scores.csv"
+sales = read csv "sales.csv"
+flows = read csv "flows.csv"
+stages = read csv "stages.csv"
+skills = read csv "skills.csv"
+tasks = read csv "tasks.csv"
+kpis = read csv "kpis.csv"
+daily = read csv "daily.csv"
+
+chart(scores, x: score, y: team) + charts.density(ridge: true) | save "out/ridges.svg"
+chart(scores, x: score, y: team, color: shift) + charts.density() | save "out/ridges-color.svg"
+chart(kpis, x: actual, y: metric, target: goal) + charts.bullet() | save "out/bullet.svg"
+chart(tasks, x: start, x2: finish, y: task, color: team) + charts.gantt() | title "Plan" | save "out/gantt.svg"
+chart(daily, x: day, color: sales) + charts.calendar() | save "out/calendar.svg"
+chart(sales, label: product, size: sales, color: region) + charts.treemap() | save "out/treemap.svg"
+chart(sales, label: product, size: sales) + charts.treemap() | save "out/treemap-flat.svg"
+chart(sales, label: product, size: sales, color: region) + charts.sunburst() | save "out/sunburst.svg"
+chart(flows, source: source, target: target, size: people) + charts.sankey() | save "out/sankey.svg"
+chart(stages, x: stage, y: count) + charts.funnel() | save "out/funnel.svg"
+chart(skills, x: skill, y: score, color: person) + charts.radar(max: 10) | save "out/radar.svg"
+show sales as treemap
+show flows as sankey
+show stages as funnel
+counties = read csv "counties.csv"
+chart(counties, region: county, color: people) + charts.map(geo: "tests/regions.geojson", labels: true) | save "out/map.svg"

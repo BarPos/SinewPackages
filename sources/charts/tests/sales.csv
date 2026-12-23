@@ -1,0 +1,11 @@
+region,product,sales
+North,Apples,120
+North,Pears,80
+North,Plums,30
+South,Apples,90
+South,Pears,140
+South,Cherries,60
+East,Apples,50
+East,Plums,70
+West,Pears,40
+West,Cherries,25
