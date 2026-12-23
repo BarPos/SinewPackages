@@ -1,0 +1,89 @@
+note: sales.csv: 5 rows, 5 columns; delimiter ',', decimal point, UTF-8, header row
+sales · 9 rows × 5 columns · from plugin
+region   month        total  orders   level
+text?    text?    zl dec(2)  number  number
+-------  -------  ---------  ------  ------
+North    Jan        1250.50      12       0
+North    Feb         980.00       9       0
+North    missing    2230.50      21       1
+South    Jan        2210.25      20       0
+South    Feb        1875.00      17       0
+South    missing    4085.25      37       1
+East     Jan         640.00       6       0
+East     missing     640.00       6       1
+missing  missing    6955.75      64       2
+sales · 11 rows × 5 columns · from plugin
+region  month  orders   count   level
+text    text   number  number  number
+------  -----  ------  ------  ------
+North   Jan        12       1       0
+North   Feb         9       1       0
+North   All        21       2       1
+South   Jan        20       1       0
+South   Feb        17       1       0
+South   All        37       2       1
+East    Jan         6       1       0
+East    All         6       1       1
+All     Jan        38       3       1
+All     Feb        26       2       1
+All     All        64       5       2
+sales · 4 rows × 5 columns · from plugin
+region   orders_sum  orders_mean  month   level
+text?        number       number  text   number
+-------  ----------  -----------  -----  ------
+North            21         10.5  Jan         0
+South            37         18.5  Jan         0
+East              6          6.0  Jan         0
+missing          64         12.8  Jan         1
+sales · 3 rows × 3 columns · from plugin
+region     Feb     Jan
+text    number  number
+------  ------  ------
+North        1       1
+South        1       1
+East         0       1
+sales · 4 rows × 4 columns · from plugin
+region        Feb        Jan      Total
+text    zl dec(2)  zl dec(2)  zl dec(2)
+------  ---------  ---------  ---------
+North      980.00    1250.50    2230.50
+South     1875.00    2210.25    4085.25
+East         0.00     640.00     640.00
+Total     2855.00    4100.75    6955.75
+────────────────────────
+region  Feb   Jan  Total
+────────────────────────
+North   43%   57%   100%
+South   46%   54%   100%
+East     0%  100%   100%
+Total   41%   59%   100%
+────────────────────────
+sales · 1 row × 3 columns · from plugin
+region       Feb      Jan
+text      number   number
+------  --------  -------
+South   0.265625  0.31250
+by_region · 2 rows × 4 columns · from plugin
+column      North    South    East
+text           zl       zl      zl
+--------  -------  -------  ------
+total     2230.50  4085.25  640.00
+smallest   980.00  1875.00  640.00
+sales · 4 rows × 4 columns · from plugin
+field   North        South        East
+text    text         text         text
+------  -----------  -----------  ---------
+month   Jan          Jan          Jan
+total   1,250.50 zl  2,210.25 zl  640.00 zl
+orders  12           20           6
+share   0.31         0.45         0.16
+note: tags.csv: 3 rows, 2 columns; delimiter ',', decimal point, UTF-8, header row
+tags · 5 rows × 2 columns · from plugin
+article  tags
+text     text?
+-------  -------
+Budget   finance
+Budget   plan
+Budget   2026
+Notes    missing
+Roadmap  plan

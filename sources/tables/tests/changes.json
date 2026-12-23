@@ -1,0 +1,6 @@
+[
+  { "region": "North", "change": 0.12, "delay": 3, "paid": true, "rating": 4.6 },
+  { "region": "South", "change": -0.04, "delay": 12, "paid": false, "rating": 2 },
+  { "region": "East", "change": 0, "delay": 7, "paid": true, "rating": 3.4 },
+  { "region": "West", "change": null, "delay": null, "paid": null, "rating": null }
+]

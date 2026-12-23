@@ -1,3 +1,4 @@
+using System.Globalization;
 using BarPos.Sinew.Sdk;
 
 namespace SinewPlugins.Tables;
@@ -48,6 +49,8 @@ public sealed class Styled
     /// <summary>Columns with a bar in each cell, and the bar colour.</summary>
     public Dictionary<string, string> Bars { get; } = [];
 
+    public Dictionary<string, IconRule> Icons { get; } = [];
+
     public HashSet<string> Sparks { get; } = [];
 
     public Dictionary<string, string> Aligns { get; } = [];
@@ -72,7 +75,8 @@ public sealed class Styled
     }
 
     /// <summary>The column's name, or an error that lists the columns there are.</summary>
-    public string Column(string name, string function)
+    /// <param name="where">Which table, for functions that take two, such as "in the other table ".</param>
+    public string Column(string name, string function, string where = "")
     {
         if (IndexOf(name) >= 0)
         {
@@ -83,8 +87,8 @@ public sealed class Styled
         string? close = names.FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))
             ?? names.FirstOrDefault(n => Distance(n, name) <= Math.Max(1, name.Length / 3));
         throw new SinewPluginException(close is not null
-            ? $"there is no column '{name}'; did you mean '{close}'?"
-            : $"there is no column '{name}'; the columns are {string.Join(", ", names)}");
+            ? $"{where}there is no column '{name}'; did you mean '{close}'?"
+            : $"{where}there is no column '{name}'; the columns are {string.Join(", ", names)}");
     }
 
     private static int Distance(string a, string b)
@@ -134,6 +138,7 @@ public sealed class Styled
             ["scales"] = Scales.ToDictionary(s => s.Key, s => (object?)s.Value),
             ["rules"] = Rules.Select(r => (object?)r.ToData()).ToList(),
             ["bars"] = Bars.ToDictionary(b => b.Key, b => (object?)b.Value),
+            ["icons"] = Icons.ToDictionary(i => i.Key, i => (object?)i.Value.ToData()),
             ["sparks"] = Sparks.Cast<object?>().ToList(),
             ["aligns"] = Aligns.ToDictionary(a => a.Key, a => (object?)a.Value),
             ["widths"] = Widths.ToDictionary(w => w.Key, w => (object?)(decimal)w.Value),
@@ -188,6 +193,14 @@ public sealed class Styled
             if (value is IReadOnlyDictionary<string, object?> format)
             {
                 styled.Formats[key] = NumberStyle.FromData(format);
+            }
+        }
+
+        foreach (var (key, value) in Data.Record(data, "icons") ?? new Dictionary<string, object?>())
+        {
+            if (value is IReadOnlyDictionary<string, object?> icons)
+            {
+                styled.Icons[key] = IconRule.FromData(icons);
             }
         }
 
@@ -302,6 +315,71 @@ public sealed record Rule(string Column, object? Above, object? Below, object? E
         data.GetValueOrDefault("row") is true);
 }
 
+/// <summary>
+/// An icon before a value, by where it lies: above <paramref name="Above"/> is good, below <paramref name="Below"/>
+/// is bad and the rest is in the middle. Without limits, arrows compare with zero, and the other sets split the
+/// column's range into thirds. <c>stars</c> shows a rating from 0 to 5.
+/// </summary>
+public sealed record IconRule(string Set, decimal? Above, decimal? Below, bool Reverse, bool Only)
+{
+    private const string Good = "#008a17";
+    private const string Bad = "#c62f30";
+
+    public static readonly string[] Sets = ["arrows", "lights", "signs", "stars"];
+
+    /// <summary>The icon and its colour, or null for a value that gets none.</summary>
+    public (string Icon, string Color)? For(object? value, (decimal Min, decimal Max) range)
+    {
+        int place;
+        if (value is bool yes)
+        {
+            place = yes ? 1 : -1;
+        }
+        else if (Data.Number(value) is not decimal number)
+        {
+            return null;
+        }
+        else if (Set == "stars")
+        {
+            int full = (int)Math.Round(Math.Clamp(number, 0, 5), MidpointRounding.AwayFromZero);
+            return (new string('★', full) + new string('☆', 5 - full), "#b37400");
+        }
+        else
+        {
+            decimal third = (range.Max - range.Min) / 3;
+            decimal above = Above ?? (Set == "arrows" ? 0 : range.Max - third);
+            decimal below = Below ?? (Set == "arrows" ? 0 : range.Min + third);
+            place = number > above ? 1 : number < below ? -1 : 0;
+        }
+
+        // an arrow always points where the number went; the other icons stand for good and bad
+        int good = Reverse ? -place : place;
+        string icon = Set switch
+        {
+            "arrows" => place > 0 ? "▲" : place < 0 ? "▼" : "▶",
+            "lights" => good > 0 ? "●" : good < 0 ? "○" : "◐",
+            _ => good > 0 ? "✓" : good < 0 ? "✗" : "!",
+        };
+        return (icon, good > 0 ? Good : good < 0 ? Bad : Set == "arrows" ? "#6b6b6b" : "#b37400");
+    }
+
+    public Dictionary<string, object?> ToData() => new()
+    {
+        ["set"] = Set,
+        ["above"] = Above,
+        ["below"] = Below,
+        ["reverse"] = Reverse,
+        ["only"] = Only,
+    };
+
+    public static IconRule FromData(IReadOnlyDictionary<string, object?> data) => new(
+        data.GetValueOrDefault("set") as string ?? "arrows",
+        Data.Number(data.GetValueOrDefault("above")),
+        Data.Number(data.GetValueOrDefault("below")),
+        data.GetValueOrDefault("reverse") is true,
+        data.GetValueOrDefault("only") is true);
+}
+
 /// <summary>Reading the plain data Sinew hands back.</summary>
 internal static class Data
 {
@@ -358,6 +436,32 @@ internal static class Data
             _ => (int?)null,
         };
     }
+
+    /// <summary>A text that is the same for equal values, for grouping; 1.0 and 1.00 are equal.</summary>
+    public static string Key(object? value) => value switch
+    {
+        null => "missing",
+        string text => "t" + text,
+        bool b => b ? "true" : "false",
+        DateOnly date => "d" + date.ToString("O", CultureInfo.InvariantCulture),
+        DateTime { TimeOfDay.Ticks: 0 } day => Key(DateOnly.FromDateTime(day)),
+        DateTime time => "d" + time.ToString("O", CultureInfo.InvariantCulture),
+        decimal d => "n" + (d / 1.0000000000000000000000000000m).ToString(CultureInfo.InvariantCulture),
+        double f when Number(f) is decimal d && (double)d == f => Key(d),
+        double f => "f" + f.ToString("R", CultureInfo.InvariantCulture),
+        IEnumerable<object?> list => string.Concat(list.Select(v => Key(v) is var key ? $"{key.Length}:{key}" : "")),
+        _ => "v" + Convert.ToString(Number(value) ?? value, CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>Puts values in order, missing ones last.</summary>
+    public static int Order(object? a, object? b) => (a, b) switch
+    {
+        (null, null) => 0,
+        (null, _) => 1,
+        (_, null) => -1,
+        (bool x, bool y) => x.CompareTo(y),
+        _ => Compare(a, b) ?? 0,
+    };
 
     public static bool Same(object? a, object? b) => Compare(a, b) == 0 || Equals(a, b);
 }

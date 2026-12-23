@@ -157,7 +157,7 @@ public static class Layout
         foreach (int i in indexes)
         {
             string name = table.Columns[i].Name;
-            if (s.Scales.ContainsKey(name) || s.Bars.ContainsKey(name))
+            if (s.Scales.ContainsKey(name) || s.Bars.ContainsKey(name) || s.Icons.ContainsKey(name))
             {
                 var values = table.Rows.Select(r => Data.Number(r[i])).OfType<decimal>().ToList();
                 ranges[i] = values.Count == 0 ? (0, 0) : (values.Min(), values.Max());
@@ -182,7 +182,7 @@ public static class Layout
         if (s.GroupBy is { } groupBy)
         {
             int g = s.IndexOf(groupBy);
-            foreach (var group in table.Rows.GroupBy(r => Key(r[g])))
+            foreach (var group in table.Rows.GroupBy(r => Data.Key(r[g])))
             {
                 var first = group.First()[g];
                 rows.Add(new DocRow([new DocCell(first, first is null ? "missing" : Format(first, table.Columns[g], s.Formats.GetValueOrDefault(groupBy)), new DocCellStyle(Bold: true), Math.Max(1, indexes.Count))], "group"));
@@ -213,13 +213,6 @@ public static class Layout
 
         return new DocTable(columns, rows, s.Title, s.Subtitle, spanners.Count == 0 ? null : spanners, notes.Count == 0 ? null : notes, s.Source);
     }
-
-    private static string Key(object? value) => value switch
-    {
-        null => "\0missing",
-        string text => "t" + text,
-        var other => "v" + Convert.ToString(Data.Number(other) ?? (object?)other, CultureInfo.InvariantCulture),
-    };
 
     private static DocCell Cell(Styled s, SinewColumn column, object? value, Dictionary<int, (decimal Min, decimal Max)> ranges, List<Rule> rowRules, int bodyIndex)
     {
@@ -276,6 +269,14 @@ public static class Layout
         string text = s.Sparks.Contains(column.Name)
             ? Sparkline(value)
             : value is null ? "" : Format(value, column, s.Formats.GetValueOrDefault(column.Name));
+        if (s.Icons.TryGetValue(column.Name, out var icons) && icons.For(value, ranges.GetValueOrDefault(index)) is var (icon, tint))
+        {
+            text = icons.Only ? icon : $"{icon} {text}";
+
+            // a colour chosen for the cell, or needed on its background, wins over the icon's
+            color ??= tint;
+        }
+
         var style = background is null && color is null && !bold && bar is null ? null : new DocCellStyle(background, color, bold, Bar: bar);
         return new DocCell(value, text, style);
     }
