@@ -1,0 +1,28 @@
+name        = "tables"
+description = "Publication-ready tables: titles, spanners, number formats, colour rules, totals and footnotes, for the terminal, HTML, Excel and documents"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0.zip"
+sha256  = "376a1e723982dde76442439a3a8ae93dd56763ccb948b3343acfb03f2520283c"
+sdk     = 3
+[versions.platforms.linux-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-linux-arm64.zip"
+sha256 = "2a0b9dc070ddaa599d9030a2aad4b036f29c8b0bd45df52ddd7b569f69acc6c8"
+[versions.platforms.linux-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-linux-x64.zip"
+sha256 = "a4bd6475f1e858e1ce42e45fc83a84fbdecb038060ead1affcaa3cbd8d52f9e1"
+[versions.platforms.osx-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-osx-arm64.zip"
+sha256 = "289c4d725900a17aca7af8846ee791f0b3e4e8555e4432d21c8a25ac0e1aa37b"
+[versions.platforms.osx-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-osx-x64.zip"
+sha256 = "cade454cfd840a4388ce96beeb88245fe715c5ecbe8ec5cdbe66bd3c38ee074f"
+[versions.platforms.win-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-win-arm64.zip"
+sha256 = "bd0d992fd0c25f06d0d5947752240fd14c709031c40e6171f5859c7b77fe1ace"
+[versions.platforms.win-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-win-x64.zip"
+sha256 = "3efcab1ebc380f73d37d76a9e12f3d0cf31e26a9c242f346bd5ad01b50ffd4b5"

@@ -67,4 +67,4 @@ To build one platform locally: `scripts/build_plugin.sh <plugin> <platform>`, th
 | [charts](sources/charts) | plugin | more chart marks: box plots, violins, densities, smoothed trends, candles, waterfalls, lollipops and dumbbells |
 | [documents](sources/documents) | plugin | reports and notebooks as PDF (with Typst), Word, HTML and Typst, with maths, references and citations |
 
-The database plugins need a `sinew` that knows plugin contract 2; documents needs contract 3.
+The database plugins need a `sinew` that knows plugin contract 2; charts, tables and documents need contract 3.

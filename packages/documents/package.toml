@@ -1,0 +1,28 @@
+name        = "documents"
+description = "Typeset reports as PDF (with the bundled Typst), Word .docx, rich HTML and Typst: templates, maths, cross-references, citations, footnotes and contents"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0.zip"
+sha256  = "8b7df80b3b759e75b277e3133f7e3889e2fa7a63f228fa7846e73c9388a68b58"
+sdk     = 3
+[versions.platforms.linux-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-linux-arm64.zip"
+sha256 = "1f4ac500a45e83478165e36e87ef440ce4d32ee0f9b463b4b10d5008cac48378"
+[versions.platforms.linux-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-linux-x64.zip"
+sha256 = "97997372f7c0a5e1cde50a68cfefe1ad81badba76e8db31ebd4d97db5eb112ba"
+[versions.platforms.osx-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-osx-arm64.zip"
+sha256 = "a5b8626d434b66ff119b8de51f2e3eb928dd2430f107a87b49adfbc614589768"
+[versions.platforms.osx-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-osx-x64.zip"
+sha256 = "8483e819ffbab697345999cc1cfc09c5942b262a87a5d1e4406dcf08e76744bb"
+[versions.platforms.win-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-win-arm64.zip"
+sha256 = "72bbb072213b7b940cefce64d9cd51c0dca88784570ec0904392dc70a8df892b"
+[versions.platforms.win-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-win-x64.zip"
+sha256 = "ce5d13ca954f0398244aa62ab8e090874ac05b4f7d78e27c97a0254eead0bfec"

@@ -1,0 +1,28 @@
+name        = "charts"
+description = "More chart marks: box plots, violins, densities, smoothed trends, bands, candles, waterfalls, lollipops and dumbbells"
+kind        = "plugin"
+licence     = "MIT"
+
+[[versions]]
+version = "0.1.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0.zip"
+sha256  = "a9b973784268125a66906ad506093c6d3f73cfb68a5bbd00c187ab2db8653784"
+sdk     = 3
+[versions.platforms.linux-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0-linux-arm64.zip"
+sha256 = "6cab343a4f9610fad049228fb38e125ffe564ce1e365c2cc69e3c7651ed3b03f"
+[versions.platforms.linux-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0-linux-x64.zip"
+sha256 = "734f7715749a0b4456d17b2247c2f9155a608afb92f9b77dda9072914006d198"
+[versions.platforms.osx-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0-osx-arm64.zip"
+sha256 = "8f1e7f15b928af2d7dbee73286e4fd9996196d48c54fb144cdc81e2e5c73d03a"
+[versions.platforms.osx-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0-osx-x64.zip"
+sha256 = "964a1ddfaa13f0b4287abb5cfc123741c04545b5219c3113b9674501bbbc50fb"
+[versions.platforms.win-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0-win-arm64.zip"
+sha256 = "6e271d44db05ecab104efb0b018e48b3d9c131efeaa067a17c1ab65550d06534"
+[versions.platforms.win-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/charts-0.1.0/charts-0.1.0-win-x64.zip"
+sha256 = "ec0ef41d7a2fd211a3f6c22c617634dad2a8a8469021d20ff5e9514d1aa81f1e"
