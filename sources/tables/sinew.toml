@@ -1,7 +1,7 @@
 [plugin]
 name        = "tables"
-version     = "0.1.0"
+version     = "0.2.0"
 program     = "tables"
-description = "Publication-ready tables: titles, spanners, number formats, colour rules, totals and footnotes, for the terminal, HTML, Excel and documents"
+description = "Publication-ready tables: titles, spanners, number formats, colour rules, icons, totals and footnotes, for the terminal, HTML, Excel and documents; and rollups, crosstabs, fuzzy and as-of joins"
 licence     = "MIT"
 sdk         = 3

@@ -1,0 +1,21 @@
+use tables
+
+customers = read csv "customers.csv"
+invoices = read csv "invoices.csv"
+cities = customers | select name, city
+
+# names that are nearly the same
+invoices | tables.fuzzy_join(cities, on: "customer", right_on: "name", threshold: 0.85) | show
+invoices | tables.fuzzy_join(cities, on: "customer", right_on: "name", all: true, left: true) | show
+
+# duplicates: merged, only marked, and on two columns
+customers | tables.dedupe(on: "name") | show
+customers | tables.dedupe(on: ["name", "email"], threshold: 0.95, mark: true) | show
+customers | tables.dedupe(on: "name", keep: "last", by: "email") | show
+
+# the quote at the time of each trade
+trades = read csv "trades.csv"
+quotes = read csv "quotes.csv"
+trades | tables.asof_join(quotes, on: "time", by: "symbol") | show
+trades | tables.asof_join(quotes, on: "time", by: "symbol", direction: "nearest", within: 45 min) | show
+trades | tables.asof_join(quotes, on: "time", by: "symbol", direction: "later") | show
