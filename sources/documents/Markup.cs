@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using BarPos.Sinew.Sdk;
 
 namespace SinewPlugins.Documents;
@@ -8,7 +9,7 @@ namespace SinewPlugins.Documents;
 /// plain report text only what documents need, so ordinary text stays as written: <c>$x^2$</c> maths,
 /// <c>@fig:rev</c> cross-references, <c>[@knuth84]</c> citations and <c>^[a footnote]</c>.
 /// </summary>
-public static class Markup
+public static partial class Markup
 {
     /// <summary>The document with Markdown blocks parsed and plain text read for maths, references, citations and footnotes.</summary>
     public static List<DocBlock> Normalize(IEnumerable<DocBlock> blocks)
@@ -40,6 +41,9 @@ public static class Markup
                         Body = Normalize([figure.Body]).FirstOrDefault() ?? figure.Body,
                         Caption = figure.Caption is null ? null : Plain(figure.Caption),
                     });
+                    break;
+                case DocRaw raw when OwnParts.IsOwn(raw):
+                    result.Add(OwnParts.Read(raw));
                     break;
                 default:
                     result.Add(block);
@@ -162,6 +166,18 @@ public static class Markup
                 continue;
             }
 
+            // a picture on a line of its own, whose text is its caption; one from the web stays a link
+            if (PictureLine().Match(trimmed) is { Success: true } picture && !picture.Groups["file"].Value.Contains("://", StringComparison.Ordinal))
+            {
+                string words = picture.Groups["text"].Value.Trim(), file = picture.Groups["file"].Value;
+                var caption = Inlines(words, full: true);
+                var image = new DocImage(PictureFile.Read(Uri.UnescapeDataString(file), words.Length == 0 ? null : Text(caption)));
+                string? label = picture.Groups["label"] is { Success: true } named ? named.Value : null;
+                flat.Add((0, null, null, words.Length == 0 && label is null ? image : new DocFigure(image, words.Length == 0 ? null : caption, label)));
+                i++;
+                continue;
+            }
+
             if (trimmed is "---" or "***" or "___")
             {
                 i++;
@@ -185,9 +201,12 @@ public static class Markup
             {
                 var items = new List<IReadOnlyList<DocBlock>>();
                 var current = new List<string>();
+                int indent = lines[i].Length - lines[i].TrimStart().Length;
                 while (i < lines.Length)
                 {
-                    string l = lines[i];
+                    // a list may itself be set in
+                    string l = lines[i].Replace("\t", "    ", StringComparison.Ordinal);
+                    l = l[Math.Min(indent, l.Length - l.TrimStart().Length)..];
                     if (l.Trim().Length == 0)
                     {
                         if (i + 1 < lines.Length && (lines[i + 1].StartsWith("  ", StringComparison.Ordinal) || IsListItem(lines[i + 1].Trim(), out _, out _)))
@@ -204,14 +223,14 @@ public static class Markup
                     {
                         if (current.Count > 0)
                         {
-                            items.Add(Markdown(string.Join('\n', current)));
+                            items.Add(Markdown(Outdented(current)));
                         }
 
                         current = [rest];
                     }
-                    else if (l.StartsWith(' ') || l.StartsWith('\t'))
+                    else if (l.StartsWith(' '))
                     {
-                        current.Add(l.Length >= 2 && l.StartsWith("  ", StringComparison.Ordinal) ? l[2..] : l.TrimStart());
+                        current.Add(l);
                     }
                     else if (current.Count > 0 && !IsListItem(l.Trim(), out _, out _))
                     {
@@ -227,7 +246,7 @@ public static class Markup
 
                 if (current.Count > 0)
                 {
-                    items.Add(Markdown(string.Join('\n', current)));
+                    items.Add(Markdown(Outdented(current)));
                 }
 
                 flat.Add((0, null, null, new DocList(ordered, items)));
@@ -303,7 +322,18 @@ public static class Markup
 
     private static bool StartsBlock(string line)
         => line.StartsWith("```", StringComparison.Ordinal) || line.StartsWith("$$", StringComparison.Ordinal) || line.StartsWith('>')
-            || (line.StartsWith('#') && line.TrimStart('#').StartsWith(' ')) || IsListItem(line, out _, out _) || line.StartsWith('|');
+            || (line.StartsWith('#') && line.TrimStart('#').StartsWith(' ')) || IsListItem(line, out _, out _) || line.StartsWith('|') || PictureLine().IsMatch(line);
+
+    [GeneratedRegex("""^!\[(?<text>.*)\]\(\s*<?(?<file>[^)>"]+?)>?(\s+"[^"]*")?\s*\)\s*(<(?<label>[\w:.\-]+)>)?$""")]
+    private static partial Regex PictureLine();
+
+    /// <summary>A list item's lines without the space its later lines are set in by, which may be two, three or four.</summary>
+    private static string Outdented(List<string> lines)
+    {
+        static int Indent(string line) => line.Length - line.TrimStart().Length;
+        int least = lines.Skip(1).Where(l => Indent(l) > 0 && l.Trim().Length > 0).Select(Indent).DefaultIfEmpty(0).Min();
+        return string.Join('\n', lines.Select((l, i) => i == 0 ? l : l[Math.Min(least, Indent(l))..]));
+    }
 
     private static bool IsListItem(string line, out bool ordered, out string rest)
     {
@@ -575,6 +605,7 @@ public static class Markup
         DocInlineMath m => m.Math,
         DocRef r => r.Label,
         DocCite c => c.Key,
+        DocCites c => string.Join(", ", c.Keys),
         _ => "",
     }));
 }

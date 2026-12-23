@@ -6,80 +6,115 @@ namespace SinewPlugins.Documents;
 
 /// <summary>
 /// Writes a document as Typst markup, which the bundled Typst turns into PDF. Pictures are written as files
-/// next to the markup and named by <see cref="ImageName"/>; the bibliography is read from <c>references.bib</c>
-/// in the same folder.
+/// next to the markup, and so are the bibliography, a citation style of the project's own and Sinew's colours for code.
 /// </summary>
 public sealed class TypstWriter
 {
-    public const string BibFile = "references.bib";
-
     private readonly Prepared doc;
     private readonly Options o;
     private readonly Words words;
     private readonly StringBuilder sb = new();
     private readonly Func<int, string> imageName;
+    private readonly string? template;
+    private bool referencesPlaced;
 
-    private TypstWriter(Prepared doc, Func<int, string> imageName)
+    private TypstWriter(Prepared doc, Func<int, string> imageName, string? template)
     {
         this.doc = doc;
         o = doc.Options;
-        words = Words.For(o.Lang);
+        words = doc.Words;
         this.imageName = imageName;
+        this.template = template;
     }
 
-    /// <summary>The pictures the markup refers to, by the file name it uses.</summary>
-    public List<(string Name, byte[] Data)> Images { get; } = [];
+    /// <summary>The files the markup refers to, by the name it uses.</summary>
+    public List<(string Name, byte[] Data)> Files { get; } = [];
 
-    /// <summary>The markup, and the pictures to write next to it.</summary>
-    public static (string Markup, List<(string Name, byte[] Data)> Images) Write(Prepared doc, Func<int, string>? imageName = null)
+    private int images;
+
+    /// <summary>The markup, and the files to write next to it.</summary>
+    /// <param name="doc">The document.</param>
+    /// <param name="imageName">The name of the nth picture without its extension; image-1, image-2… when not given.</param>
+    /// <param name="template">How the markup names the project's own Typst template, when it has one.</param>
+    public static (string Markup, List<(string Name, byte[] Data)> Files) Write(Prepared doc, Func<int, string>? imageName = null, string? template = null)
     {
-        var writer = new TypstWriter(doc, imageName ?? (n => $"image-{n}"));
+        var writer = new TypstWriter(doc, imageName ?? (n => $"image-{n}"), template);
         writer.Document();
-        return (writer.sb.ToString(), writer.Images);
+        return (writer.sb.ToString(), writer.Files);
     }
 
-    /// <summary>The usual image name: <c>image-1</c>, <c>image-2</c>…</summary>
-    public static string ImageName(int n) => $"image-{n}";
+    /// <summary>The files besides pictures that documents share: the bibliography, a .csl style and Sinew's syntax.</summary>
+    public static List<(string Name, byte[] Data)> SharedFiles(Options o) =>
+    [
+        .. o.Bibliography.Select((file, i) => (BibliographyName(o, i), File.ReadAllBytes(file))),
+        .. o.Style.EndsWith(".csl", StringComparison.OrdinalIgnoreCase) ? new[] { (Path.GetFileName(o.Style), File.ReadAllBytes(o.Style)) } : [],
+        (SinewSyntax.FileName, Encoding.UTF8.GetBytes(SinewSyntax.Text)),
+    ];
+
+    /// <summary>A bibliography file keeps its name, unless an earlier one from another folder has it.</summary>
+    public static string BibliographyName(Options o, int index)
+    {
+        string name = Path.GetFileName(o.Bibliography[index]);
+        return o.Bibliography.Take(index).Any(b => string.Equals(Path.GetFileName(b), name, StringComparison.OrdinalIgnoreCase)) ? $"{index + 1}-{name}" : name;
+    }
+
+    /// <summary>The call that sets the reference list, with <paramref name="title"/> as Typst code.</summary>
+    public static string BibliographyCall(Options o, string title)
+        => $"#bibliography(({string.Concat(o.Bibliography.Select((_, i) => Str(BibliographyName(o, i)) + ","))}), title: {title}, style: "
+            + Str(o.Style.EndsWith(".csl", StringComparison.OrdinalIgnoreCase) ? Path.GetFileName(o.Style) : CitationStyles.TypstName(o.Style)) + ")";
 
     private double TextWidthPt
     {
         get
         {
             var (w, _) = o.PaperSize();
-            return (w - 2 * o.Margin) / o.Columns * 72 / 25.4;
+            return ((w - 2 * o.Margin) * 72 / 25.4 - (o.Columns - 1) * Units.ColumnGap / 20.0) / o.Columns;
         }
     }
 
     private void Document()
     {
         Preamble();
-        switch (o.Template)
+        if (template is null)
         {
-            case "letter":
-                Letter();
-                break;
-            case "memo":
-                Memo();
-                break;
-            default:
-                TitleBlock();
-                if (o.Toc)
-                {
-                    Line($"#outline(title: {Str(words.Contents)})");
-                    Line(o.TitlePage ? "#pagebreak()" : "");
-                }
+            switch (o.Template)
+            {
+                case "letter":
+                    Letter();
+                    break;
+                case "memo":
+                    Memo();
+                    break;
+                case "invoice":
+                    break; // its top is a part of the document
+                default:
+                    TitleBlock();
+                    break;
+            }
+        }
 
-                break;
+        if (o.Toc)
+        {
+            Block(new DocContents(), 1);
+        }
+
+        foreach (string kind in o.Lists)
+        {
+            Block(new DocListOf(kind), 1);
+        }
+
+        if ((o.Toc || o.Lists.Count > 0) && o.TitlePage)
+        {
+            Line("#pagebreak(weak: true)");
         }
 
         Blocks(doc.Blocks, 1);
-        if (doc.Cites)
+        if (!referencesPlaced)
         {
-            Line();
-            Line($"#bibliography({Str(BibFile)}, title: {Str(words.References)}, style: {Str(TypstStyle(o.Style))})");
+            References();
         }
 
-        if (o.Template is "letter" && o.Signature is { } signature)
+        if (template is null && o.Template is "letter" && o.Signature is { } signature)
         {
             Line();
             Line("#v(2em)");
@@ -100,12 +135,15 @@ public sealed class TypstWriter
         }
     }
 
-    private static string TypstStyle(string style) => style switch
+    private void References()
     {
-        "harvard" => "harvard-cite-them-right",
-        "apa" => "american-psychological-association",
-        _ => style,
-    };
+        referencesPlaced = true;
+        if (doc.Cites)
+        {
+            Line();
+            Line(BibliographyCall(o, Str(words.References)));
+        }
+    }
 
     private void Preamble()
     {
@@ -122,7 +160,9 @@ public sealed class TypstWriter
             meta.Add($"author: ({string.Join(", ", o.Authors.Select(Str))},)");
         }
 
-        meta.Add("date: none");
+        // PDF/A files must say when they were made; the others leave it out, so the same document gives the same file
+        var day = o.Day ?? (o.PdfStandard is null ? null : DateOnly.FromDateTime(DateTime.Today));
+        meta.Add(o.PdfStandard is not null && day is { } d ? $"date: datetime(year: {d.Year}, month: {d.Month}, day: {d.Day})" : "date: none");
         Line($"#set document({string.Join(", ", meta)})");
 
         string footer = (o.Footer, o.PageNumbers) switch
@@ -143,18 +183,93 @@ public sealed class TypstWriter
         string font = o.Font is { } f2 ? $"({Str(f2)}, \"New Computer Modern\")" : "\"New Computer Modern\"";
         Line($"#set text(font: {font}, size: {Num(o.Size)}pt, lang: {Str(o.Lang)})");
         Line("#set par(justify: true)");
+        Line("#show table: set par(justify: false)");
+        Line("#show grid: set par(justify: false)");
+        Line("#show heading: set par(justify: false)");
         Line(o.Numbering ? "#set heading(numbering: \"1.1\")" : "#set heading(numbering: none)");
         Line("#set math.equation(numbering: \"(1)\")");
         Line("#show raw.where(block: true): set block(fill: luma(246), inset: 8pt, radius: 2pt, width: 100%)");
         Line("#show raw: set text(font: \"DejaVu Sans Mono\", size: 0.9em)");
         Line("#show link: set text(fill: rgb(\"#1f4e9a\"))");
+        Line($"#set heading(supplement: [{Escape(words.Section)}])");
+        Line($"#set math.equation(supplement: [{Escape(words.Equation)}])");
+        if (Tree.All(doc.Blocks).OfType<DocFigure>().Any(f => f.Caption is not null && Tree.Inlines(f.Caption).Any(i => i is DocFootnote)))
+        {
+            // the lists of figures repeat captions, but not their footnotes
+            Line("#let in-outline = state(\"in-outline\", false)");
+            Line("#show outline: it => { in-outline.update(true); it; in-outline.update(false) }");
+        }
+
         Line("#show figure.where(kind: table): set figure.caption(position: top)");
+        Line("#show figure.where(kind: table): set block(breakable: true)");
+        if (Tree.All(doc.Blocks).OfType<DocCode>().Any(c => c.Language is "sinew" or "snw"))
+        {
+            Line($"#set raw(syntaxes: {Str(SinewSyntax.FileName)})");
+            Files.Add((SinewSyntax.FileName, Encoding.UTF8.GetBytes(SinewSyntax.Text)));
+        }
+
+        if (doc.Cites)
+        {
+            Files.AddRange(SharedFiles(o).Where(f => f.Name != SinewSyntax.FileName));
+        }
+
         if (o.Template == "report")
         {
             Line("#show heading.where(level: 1): it => { pagebreak(weak: true); v(2em); text(size: 1.6em, it); v(1em) }");
         }
 
+        if (template is not null)
+        {
+            // the project's template gets what the options say, and sets the title and everything around the text
+            Line($"#import {Str(template)}: template");
+            Line("#show: body => template((");
+            foreach (var (name, value) in Info())
+            {
+                Line($"  {name}: {value},");
+            }
+
+            if (o.Abstract is not null)
+            {
+                sb.Append("  abstract: [");
+                Inlines(doc.Abstract);
+                Line("],");
+            }
+
+            Line("), body)");
+        }
+
         Line();
+    }
+
+    /// <summary>What a project template is given, as Typst values.</summary>
+    private IEnumerable<(string Name, string Value)> Info() =>
+    [
+        ("title", Value(o.Title)), ("subtitle", Value(o.Subtitle)), ("authors", Value(o.Authors)), ("date", Value(o.Date)),
+        ("to", Value(o.To)), ("from", Value(o.From)), ("subject", Value(o.Subject)), ("signature", Value(o.Signature)),
+        ("number", Value(o.Number)), ("due", Value(o.Due)), ("lang", Value(o.Lang)), ("data", Value(o.Data)),
+        .. o.Abstract is null ? new[] { ("abstract", "none") } : [],
+    ];
+
+    /// <summary>A Sinew value as Typst code: records are dictionaries, and tables arrays of them.</summary>
+    public static string Value(object? value) => value switch
+    {
+        null => "none",
+        string s => Str(s),
+        bool b => b ? "true" : "false",
+        decimal d => d < 0 ? $"({d.ToString(CultureInfo.InvariantCulture)})" : d.ToString(CultureInfo.InvariantCulture),
+        double f => double.IsFinite(f) ? $"float({Str(f.ToString("R", CultureInfo.InvariantCulture))})" : "none",
+        DateOnly d => $"datetime(year: {d.Year}, month: {d.Month}, day: {d.Day})",
+        DateTime t => $"datetime(year: {t.Year}, month: {t.Month}, day: {t.Day}, hour: {t.Hour}, minute: {t.Minute}, second: {t.Second})",
+        SinewTable t => "(" + string.Concat(t.Rows.Select(row => Dictionary(t.Columns.Select((c, i) => (c.Name, row[i]))) + ", ")) + ")",
+        IReadOnlyDictionary<string, object?> record => Dictionary(record.Select(f => (f.Key, f.Value))),
+        IEnumerable<object?> list => "(" + string.Concat(list.Select(i => Value(i) + ", ")) + ")",
+        _ => Str(Content.Cell(value)),
+    };
+
+    private static string Dictionary(IEnumerable<(string Key, object? Value)> fields)
+    {
+        string inside = string.Join(", ", fields.Select(f => $"{Str(f.Key)}: {Value(f.Value)}"));
+        return inside.Length == 0 ? "(:)" : $"({inside})";
     }
 
     private void TitleBlock()
@@ -174,9 +289,9 @@ public sealed class TypstWriter
             Line("#v(1.4fr)");
             Line("]");
             Line();
-            if (o.Abstract is { } a)
+            if (o.Abstract is not null)
             {
-                Abstract(a);
+                Abstract();
             }
 
             return;
@@ -184,9 +299,9 @@ public sealed class TypstWriter
 
         Line(o.Columns > 1 ? "#place(top + center, float: true, scope: \"parent\", clearance: 2em)[" : "#align(center)[");
         TitleLines(1.7);
-        if (o.Abstract is { } abs)
+        if (o.Abstract is not null)
         {
-            Abstract(abs);
+            Abstract();
         }
 
         Line("]");
@@ -220,12 +335,12 @@ public sealed class TypstWriter
         }
     }
 
-    private void Abstract(string text)
+    private void Abstract()
     {
         Line("#v(1em)");
         Line("#block(width: 85%)[#set align(left); #set text(size: 0.9em)");
         Line($"#align(center)[*{Escape(words.Abstract)}*] #v(0.2em)");
-        Inlines(Markup.Inlines(text, full: true));
+        Inlines(doc.Abstract);
         Line();
         Line("]");
     }
@@ -263,20 +378,7 @@ public sealed class TypstWriter
     {
         Line($"#text(size: 1.8em, weight: \"bold\")[{Escape(o.Title ?? words.Memo)}]");
         Line("#v(0.5em)");
-        var rows = new List<(string, string)>();
-        void Row(string label, IEnumerable<string> values)
-        {
-            string value = string.Join(", ", values);
-            if (value.Length > 0)
-            {
-                rows.Add((label, value));
-            }
-        }
-
-        Row(words.To, o.To);
-        Row(words.From, o.From.Count > 0 ? o.From : o.Authors);
-        Row(words.Date, o.Date is null ? [] : [o.Date]);
-        Row(words.Subject, o.Subject is null ? [] : [o.Subject]);
+        var rows = doc.MemoRows().ToList();
         if (rows.Count > 0)
         {
             Line("#grid(columns: (auto, 1fr), column-gutter: 1.2em, row-gutter: 0.6em,");
@@ -352,16 +454,27 @@ public sealed class TypstWriter
                 Figure(t, t.Title is null ? null : [new DocText(t.Title)], t.Label);
                 break;
             case DocTable t:
+                Line("#align(center)[");
                 Table(t);
+                Line("]");
                 break;
             case DocRaw { Format: "typst" } raw:
                 Line(raw.Text);
                 break;
             case DocRaw raw:
-                Line($"#text(fill: luma(110), style: \"italic\")[{Escape($"[This part is only in the {raw.Format.ToUpperInvariant()} version.]")}]");
+                Line($"#text(fill: luma(110), style: \"italic\")[{Escape(Prepared.OnlyIn(raw))}]");
                 break;
-            case DocMarkdown md:
-                Blocks(Markup.Markdown(md.Markdown), level);
+            case DocSides sides:
+                Sides(sides);
+                break;
+            case DocAppendix:
+                Appendix(level - 1);
+                break;
+            case DocReferences:
+                References();
+                break;
+            case DocListOf l:
+                Line($"#outline(title: {Str(words.ListOf(l.Kind))}, target: figure.where(kind: {FigureKind(l.Kind)}))");
                 break;
             case DocPageBreak:
                 Line("#pagebreak(weak: true)");
@@ -372,9 +485,51 @@ public sealed class TypstWriter
         }
     }
 
+    private static string FigureKind(string kind) => kind switch { DocListOf.Tables => "table", DocListOf.Listings => "raw", _ => "image" };
+
+    /// <summary>The sections from here on, at this depth, are lettered.</summary>
+    private void Appendix(int depth)
+    {
+        if (appendix)
+        {
+            return;
+        }
+
+        appendix = true;
+        Line($"#counter(heading).update((..n) => n.pos().slice(0, calc.min({depth}, n.pos().len())) + if {depth} == 0 {{ (0,) }} else {{ () }})");
+        if (o.Numbering)
+        {
+            Line($"#set heading(numbering: \"{string.Concat(Enumerable.Repeat("1.", depth))}A.1\")");
+        }
+
+        Line($"#show heading.where(level: {depth + 1}): set heading(supplement: [{Escape(words.Appendix)}])");
+    }
+
+    private bool appendix;
+    private bool inCaption;
+
+    private void Sides(DocSides sides)
+    {
+        static string Lines(IReadOnlyList<DocSideLine> lines) => string.Join(" \\\n    ", lines.Select(l => l.Kind switch
+        {
+            "title" => $"#text(size: 1.9em, weight: \"bold\")[{Escape(l.Text)}]",
+            "label" => $"#text(size: 0.85em, fill: luma(100))[{Escape(l.Text)}]",
+            _ => Escape(l.Text),
+        }));
+
+        Line("#grid(columns: (1.4fr, 1fr), column-gutter: 2em, row-gutter: 2em,");
+        foreach (var (left, right) in sides.Rows)
+        {
+            Line($"  [{Lines(left)}],");
+            Line($"  [{Lines(right)}],");
+        }
+
+        Line(")");
+        Line("#v(1.5em)");
+    }
+
     private void Figure(DocBlock body, IReadOnlyList<DocInline>? caption, string? label)
     {
-        bool table = body is DocTable;
         if (body is DocTable { Label: { } inner } && label is null)
         {
             label = inner;
@@ -404,11 +559,14 @@ public sealed class TypstWriter
         if (caption is not null)
         {
             sb.Append(" caption: [");
+            inCaption = true;
             Inlines(caption);
+            inCaption = false;
             sb.Append("],");
         }
 
-        sb.Append(table ? " kind: table" : " kind: image");
+        string kind = body switch { DocTable => DocListOf.Tables, DocCode => DocListOf.Listings, _ => DocListOf.Figures };
+        sb.Append($" kind: {FigureKind(kind)}, supplement: [{Escape(doc.Numbers.WordFor(kind))}]");
         Line(")" + LabelText(label));
         if (body is DocTable { Subtitle: not null } or DocTable { Notes: not null } or DocTable { Source: not null })
         {
@@ -418,9 +576,9 @@ public sealed class TypstWriter
 
     private string Image(SinewPicture picture)
     {
-        string extension = picture.Mime == SinewPicture.Svg ? "svg" : "png";
-        string name = imageName(Images.Count + 1) + "." + extension;
-        Images.Add((name, picture.Data));
+        string extension = picture.Mime switch { SinewPicture.Svg => "svg", "image/jpeg" => "jpg", _ => "png" };
+        string name = imageName(++images) + "." + extension;
+        Files.Add((name, picture.Data));
         double widthPt = picture.Width * 0.75;
         string width = widthPt <= 0 || widthPt > TextWidthPt ? "100%" : Num(widthPt) + "pt";
         string alt = picture.Alt is { } a ? ", alt: " + Str(a) : "";
@@ -431,7 +589,7 @@ public sealed class TypstWriter
     {
         int n = t.Columns.Count;
         string align = string.Join(", ", t.Columns.Select(c => c.Align switch { "right" => "right", "center" => "center", _ => "left" }));
-        Line($"{(inFigure ? "" : "#")}table(columns: {n}, align: ({align},), stroke: none, inset: (x: 5pt, y: 3.5pt),");
+        Line($"{(inFigure ? "" : "#")}table(columns: {(o.WideTables ? $"(1fr{string.Concat(Enumerable.Repeat(", auto", n - 1))}{(n == 1 ? "," : "")})" : n)}, align: ({align},), stroke: none, inset: (x: 5pt, y: 3.5pt),");
         Line("  table.hline(stroke: 1pt),");
         sb.Append("  table.header(");
         foreach (var level in (t.Spanners ?? []).Select(s => s.Level).Distinct().OrderDescending())
@@ -501,7 +659,7 @@ public sealed class TypstWriter
         lines.AddRange((t.Notes ?? []).Select(Escape));
         if (t.Source is { } source)
         {
-            lines.Add("_Source:_ " + Escape(source));
+            lines.Add($"_{Escape(words.Source)}:_ {Escape(source)}");
         }
 
         if (lines.Count > 0)
@@ -595,17 +753,25 @@ public sealed class TypstWriter
                 case DocInlineMath m:
                     sb.Append('$').Append(m.Math.Trim()).Append('$');
                     break;
+                case DocRef r when !o.Numbering && doc.Numbers.Labels.TryGetValue(r.Label, out var section) && section.Text.StartsWith('“'):
+                    // Typst can only refer to sections that have numbers
+                    sb.Append("#link(label(").Append(Str(r.Label)).Append("))[").Append(Escape(section.Text)).Append(']');
+                    break;
                 case DocRef r:
                     sb.Append("#ref(label(").Append(Str(r.Label)).Append("))");
                     break;
-                case DocCite c:
-                    sb.Append("#cite(label(").Append(Str(c.Key)).Append("))");
+                case DocCites c:
+                    foreach (string key in c.Keys)
+                    {
+                        sb.Append("#cite(label(").Append(Str(key)).Append("))");
+                    }
+
                     break;
                 case DocFootnote f:
-                    sb.Append("#footnote[");
+                    sb.Append(inCaption ? "#context if not in-outline.get() [#footnote[" : "#footnote[");
                     Blocks(f.Blocks, 1);
                     TrimEnd();
-                    sb.Append(']');
+                    sb.Append(inCaption ? "]]" : "]");
                     break;
             }
 
