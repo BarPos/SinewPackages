@@ -12,6 +12,28 @@ VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
+RIDS = {"win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64"}
+
+
+def check_archive(where: str, archive: dict, download: bool) -> list[str]:
+    problems = []
+    sha = str(archive.get("sha256", ""))
+    if not SHA256.match(sha):
+        problems.append(f"{where}: sha256 must be 64 lowercase hex digits")
+    url = str(archive.get("url", ""))
+    if not url.startswith("https://"):
+        problems.append(f"{where}: url must start with https://")
+    elif download and SHA256.match(sha):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                actual = hashlib.sha256(response.read()).hexdigest()
+            if actual != sha:
+                problems.append(f"{where}: the archive's SHA-256 is {actual}, not {sha}")
+        except OSError as error:
+            problems.append(f"{where}: could not download {url}: {error}")
+    return problems
+
+
 def check(path: pathlib.Path, download: bool) -> list[str]:
     problems = []
     try:
@@ -36,20 +58,17 @@ def check(path: pathlib.Path, download: bool) -> list[str]:
         if number in seen:
             problems.append(f"{where}: listed twice")
         seen.add(number)
-        sha = str(version.get("sha256", ""))
-        if not SHA256.match(sha):
-            problems.append(f"{where}: sha256 must be 64 lowercase hex digits")
-        url = str(version.get("url", ""))
-        if not url.startswith("https://"):
-            problems.append(f"{where}: url must start with https://")
-        elif download and SHA256.match(sha):
-            try:
-                with urllib.request.urlopen(url, timeout=60) as response:
-                    actual = hashlib.sha256(response.read()).hexdigest()
-                if actual != sha:
-                    problems.append(f"{where}: the archive's SHA-256 is {actual}, not {sha}")
-            except OSError as error:
-                problems.append(f"{where}: could not download {url}: {error}")
+        archives = [(where, version)]
+        platforms = version.get("platforms", {})
+        if not isinstance(platforms, dict):
+            problems.append(f"{where}: platforms must be a table of [versions.platforms.<rid>] entries")
+            platforms = {}
+        for rid, archive in platforms.items():
+            if rid not in RIDS:
+                problems.append(f"{where}: unknown platform '{rid}' (use one of {', '.join(sorted(RIDS))})")
+            archives.append((f"{where} ({rid})", archive))
+        for label, archive in archives:
+            problems.extend(check_archive(label, archive, download))
     return problems
 
 
