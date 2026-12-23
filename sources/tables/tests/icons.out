@@ -1,0 +1,22 @@
+note: read changes.json: 4 rows, 5 columns
+Against last month
+───────────────────────────────────
+region  change  delay  paid  rating
+───────────────────────────────────
+North    ▲ 12%    ● 3  ✓      ★★★★★
+South    ▼ -4%   ○ 12  ✗      ★★☆☆☆
+East      ▶ 0%    ◐ 7  ✓      ★★★☆☆
+West
+───────────────────────────────────
+─────────────────────
+region  delay  rating
+─────────────────────
+North     ✗ 3   ✓ 4.6
+South    ✓ 12   ✗ 2.0
+East      ! 7   ! 3.4
+West
+─────────────────────
+Total      22
+─────────────────────
+note: saved out/icons.html (styled table)
+note: saved out/icons.md (styled table)

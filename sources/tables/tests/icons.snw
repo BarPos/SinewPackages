@@ -1,0 +1,14 @@
+use tables
+
+changes = read json "changes.json"
+changes
+  | tables.styled(title: "Against last month")
+  | tables.format("change", "percent")
+  | tables.icons("change")
+  | tables.icons("delay", "lights", above: 10, below: 5, reverse: true)
+  | tables.icons("paid", "signs", only: true)
+  | tables.icons("rating", "stars", only: true)
+  | show
+changes | select region, delay, rating | tables.icons(["delay", "rating"], "signs") | tables.totals("delay") | show
+changes | tables.icons("change") | save "out/icons.html"
+changes | tables.icons("change") | save "out/icons.md"

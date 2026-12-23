@@ -1,0 +1,26 @@
+use tables
+
+unit zl = currency "PLN"
+sales = read csv "sales.csv" as { total: zl dec(2) }
+
+# subtotals per level, and every combination with cube
+sales | tables.rollup(by: ["region", "month"], sum: ["total", "orders"]) | show
+sales | tables.rollup(by: ["region", "month"], sum: "orders", count: true, cube: true, label: "All") | show
+sales | tables.rollup(by: "region", sum: "orders", mean: "orders", max: "month") | show
+
+# counts, sums and shares, with totals
+sales | tables.crosstab(rows: "region", cols: "month") | show
+sales | tables.crosstab(rows: "region", cols: "month", values: "total", margins: true) | show
+sales
+  | tables.crosstab(rows: "region", cols: "month", values: "orders", percent: "row", margins: true)
+  | tables.format(["Feb", "Jan", "Total"], "percent")
+  | show
+sales | tables.crosstab(rows: "region", cols: "month", values: "orders", percent: "all") | where Jan > 0.2 | show
+
+# rows become columns
+by_region = sales | group by region | summarize total = sum(total), smallest = min(total)
+by_region | tables.transpose() | show
+sales | where month == "Jan" | tables.transpose(names: "region", into: "field") | show
+
+tags = read csv "tags.csv"
+tags | tables.split_rows("tags") | show

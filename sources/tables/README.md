@@ -1,7 +1,9 @@
 # tables
 
 Publication-ready tables: titles, column spanners, number formats, colour rules, bars, sparklines, group
-rows, totals, footnotes and sources. A styled table shows in the terminal, saves as HTML and Markdown,
+rows, totals, footnotes, icons and sources. It also has the data operations that Sinew's own verbs do not:
+rollups, crosstabs, joins on similar names or the nearest date, finding duplicates, and transposing.
+A styled table shows in the terminal, saves as HTML and Markdown,
 and goes into reports. Plugins that write documents, such as PDF and Word writers, get it as a real
 table, not a picture.
 
@@ -59,7 +61,7 @@ is an ordinary function:
 fn house(t, title) = t | tables.styled(title: title) | tables.stripe() | tables.source("Finance team")
 ```
 
-## Functions
+## Styling functions
 
 | Function | What it does |
 | --- | --- |
@@ -70,7 +72,7 @@ fn house(t, title) = t | tables.styled(title: title) | tables.stripe() | tables.
 | `spanner(t, text, columns)` | a label over neighbouring columns |
 | `hide(t, columns)` | leaves columns out |
 | `move(t, columns, after?)` | moves columns after another, or to the front |
-| `format(t, columns, style, places?, pattern?)` | how numbers or dates are written (below) |
+| `format(t, columns, style, places?, pattern?)` | how numbers or dates are written (see [Formats](#formats)) |
 | `group_rows(t, column, subtotals?)` | a heading row per value of the column; `subtotals:` `"sum"`, `"mean"`, `"median"`, `"min"`, `"max"` or `"count"` |
 | `totals(t, columns?, function?, label?)` | a row at the bottom: the sum (or another function) of the number columns, or of the ones given |
 | `stripe(t)` | shades every other row |
@@ -79,6 +81,7 @@ fn house(t, title) = t | tables.styled(title: title) | tables.stripe() | tables.
 | `bold(t, column, above?, below?, equals?, row?)` | bold text where cells match |
 | `bar(t, columns, color?)` | a bar in each cell, as long as its share of the largest value |
 | `spark(t, columns)` | a sparkline from a column of lists of numbers |
+| `icons(t, columns, set?, above?, below?, reverse?, only?)` | an icon before each value: `"arrows"` (▲ ▶ ▼, the default), `"lights"` (● ◐ ○), `"signs"` (✓ ! ✗) or `"stars"` (★★★☆☆) |
 | `align(t, columns, side)` | `"left"`, `"right"` or `"center"` |
 | `width(t, columns, characters)` | a fixed width; longer text wraps |
 | `wrap(t, columns)` | wraps long text (at 30 characters in the terminal) |
@@ -87,7 +90,29 @@ fn house(t, title) = t | tables.styled(title: title) | tables.stripe() | tables.
 
 Colours are names (`"red"`, `"blue"`, `"yellow"`, `"green"`, …) or codes such as `"#ffcc00"`.
 
-### Formats
+## Data functions
+
+These take a plain table and give a plain table back, so Sinew's verbs work on the result, and so do the
+styling functions:
+
+```sinew
+sales
+  | tables.crosstab(rows: "region", cols: "month", values: "total", margins: true)
+  | tables.styled(title: "Revenue by region and month")
+  | show
+```
+
+| Function | What it does |
+| --- | --- |
+| `rollup(t, by, sum?, mean?, median?, min?, max?, count?, cube?, label?)` | groups by the columns, with subtotals per level and a grand total; `cube: true` adds every combination |
+| `crosstab(t, rows, cols, values?, function?, percent?, margins?)` | a column per value of `cols`: counts, or `values` added up (or another function); `percent:` `"row"`, `"col"` or `"all"` gives shares, `margins: true` adds totals |
+| `fuzzy_join(a, b, on, right_on?, threshold?, by?, all?, left?)` | joins rows whose texts are nearly the same, with a `score` column |
+| `dedupe(t, on?, threshold?, by?, keep?, mark?)` | keeps one of the rows that are nearly the same, with `matches` and `score` columns; `mark: true` keeps them all and says which are duplicates |
+| `asof_join(a, b, on, right_on?, by?, direction?, within?)` | joins each row to the one at the nearest earlier date or number |
+| `transpose(t, names?, into?)` | turns rows into columns |
+| `split_rows(t, column, separator?)` | one row per piece of a text such as `"red, blue"`, or per item of a list |
+
+## Formats
 
 | Style | Example | Places by default |
 | --- | --- | --- |
