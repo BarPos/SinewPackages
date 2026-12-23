@@ -120,7 +120,24 @@ public sealed class FlowBuilder
     {
         var builder = new FlowBuilder(doc, hasMaths, svg);
         builder.Document();
+        builder.OneBreak();
         return builder.body;
+    }
+
+    /// <summary>A report's chapters start on a new page by themselves, so a page break right before one would leave an empty page.</summary>
+    private void OneBreak()
+    {
+        for (int i = body.Count - 2; i >= 0 && o.Template == "report"; i--)
+        {
+            if (body[i] is Para { PageBreak: true } before && body[i + 1] is Para { Style: "Heading1" })
+            {
+                body[i] = before with { PageBreak = false };
+                if (before.Runs.Count == 0)
+                {
+                    body.RemoveAt(i);
+                }
+            }
+        }
     }
 
     /// <summary>The width of a text column in twips.</summary>
@@ -531,7 +548,8 @@ public sealed class FlowBuilder
                 {
                     int filled = (int)Math.Round(Math.Clamp(bar, 0, 1) * 12);
                     runs.Insert(0, Text(new string('█', filled), new TextStyle(Color: "6AABF1", Size: 14)));
-                    runs.Insert(1, Text(new string(' ', 12 - filled) + " ", new TextStyle(Size: 14)));
+                    runs.Insert(1, Text(new string('█', 12 - filled), new TextStyle(Color: "E6EBF2", Size: 14)));
+                    runs.Insert(2, Text("\u00A0", new TextStyle(Size: 14)));
                 }
 
                 string align = style?.Align ?? (column < n ? t.Columns[column].Align : "left");
@@ -568,7 +586,7 @@ public sealed class FlowBuilder
             {
                 if (cell.Span <= 1 && column < n)
                 {
-                    chars[column] = Math.Max(chars[column], cell.Text.Length + (cell.Style?.Bar is not null ? 8 : 0));
+                    chars[column] = Math.Max(chars[column], cell.Text.Length + (cell.Style?.Bar is not null ? 15 : 0));
                 }
 
                 column += Math.Max(1, cell.Span);

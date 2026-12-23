@@ -1,0 +1,43 @@
+use documents
+
+# every format from one report with every kind of part
+unit zl = currency "PLN"
+sales = read csv "sales.csv" as { total: zl dec(2) }
+totals = sales | group by region | summarize total = sum(total)
+
+review = report "Quarterly review" do
+  text "Revenue is in @fig:trend, the totals in @tab:totals and the code in @lst:fit.^[Refunds are left out.] See [@knuth84] and {documents.cite("tufte83")}."
+  show documents.list_of_figures()
+  show documents.list_of_tables()
+  show documents.list_of_listings()
+  section "Method" do
+    show documents.math("hat(y)_i = sqrt(sum_(j=1)^n w_(i j) y_j^2) / vec(a, b)", label: "eq:fit")
+    show documents.code("use documents\nx = 1 + 2 # three", "sinew", caption: "A fit", label: "lst:fit")
+  end
+  section "Results" do
+    show documents.figure(chart(sales, x: month, y: total) + line(color: region), caption: "Revenue", label: "fig:trend")
+    show documents.figure(totals, caption: "Totals", label: "tab:totals")
+  end
+  show documents.appendix()
+  section "More detail <app:more>" do
+    text "In @app:more."
+  end
+  show documents.bibliography("tests/references.yml")
+end
+
+options = { author: "Ana Nowak", date: @2026-03-31, lang: "pl", toc: true }
+review | save "out/a.pdf" with options
+review | save "out/a.docx" with options
+review | save "out/a.doc" with options
+review | save "out/a.rtf" with options
+review | save "out/a.odt" with options
+review | save "out/a.epub" with options
+review | save "out/a.tex" with options
+review | save "out/a.typ" with options
+review | save "out/a.html" with options
+review | save "out/side.html" with { toc: "side", interactive: true, maths: "pictures", style: "chicago-fullnotes" }
+review | save "out/archive.pdf" with { pdf_standard: "a-2b", style: "tests/styles/house.csl", date: @2026-03-31 }
+
+# text is Markdown, with pictures from files
+"# Notes\n\n![A **circle**](tests/picture.svg) <fig:c>\n\n- one\n  1. two\n\nSee @fig:c.\n\n> quoted\n" | save "out/notes.doc" with { template: "tests/templates/house.typ", title: "Notes" }
+"# Notes\n\nPlain.\n" | save "out/house.pdf" with { template: "tests/templates/house.typ", title: "Notes", author: "Ana", date: @2026-03-31, data: { dept: "Finance" } }

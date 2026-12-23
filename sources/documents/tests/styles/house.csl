@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
+  <info><title>House</title><id>http://example.org/house</id><category citation-format="author-date"/><updated>2026-01-01T00:00:00+00:00</updated></info>
+  <citation><layout prefix="«" suffix="»" delimiter="; "><names variable="author"><name form="short"/></names><date variable="issued" prefix=" "><date-part name="year"/></date></layout></citation>
+  <bibliography><layout suffix=" END"><names variable="author"><name/></names><text variable="title" prefix=": " font-style="italic"/></layout></bibliography>
+</style>
