@@ -1,0 +1,14 @@
+use documents
+
+unit zl = currency "PLN"
+lines = read csv "lines.csv" as { price: zl dec(2) }
+seller = { from: ["Sinew Ltd", "9 High Street"], to: ["\{client\}", "\{address\}"], number: "2026/\{client\}", date: @2026-03-01, due: "\{due\}", payment: "Account 12 3456" }
+
+invoices = documents.merge("invoice", lines, "out/\{client\}.pdf", by: "client", options: seller)
+show invoices
+show documents.merge("invoice", lines, "out/\{client\}.docx", "client", seller)
+show documents.merge("tests/reminder.md", lines, "out/reminder-\{client\}.doc", "client", { template: "letter", to: "\{client\}" })
+show documents.merge("tests/letter.docx", lines, "out/letter-\{client\}.docx", "client")
+show documents.merge("tests/certificate.typ", lines, "out/certificate-\{client\}.pdf", "client", { dept: "Sales" })
+show documents.merge("Dear \{client\}, about \{description\}.", lines, "out/\{description\}.rtf")
+documents.merge("Dear \{client\}", lines, "out/\{client\}.pdf")
