@@ -1,5 +1,5 @@
 name        = "documents"
-description = "Typeset reports as PDF (with the bundled Typst), Word .docx, rich HTML and Typst: templates, maths, cross-references, citations, footnotes and contents"
+description = "Typeset reports as PDF, Word, RTF, OpenDocument, EPUB, LaTeX, Typst and rich HTML: templates, invoices, mail merge, maths, references and citations"
 kind        = "plugin"
 licence     = "MIT"
 
@@ -26,3 +26,27 @@ sha256 = "72bbb072213b7b940cefce64d9cd51c0dca88784570ec0904392dc70a8df892b"
 [versions.platforms.win-x64]
 url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.1.0/documents-0.1.0-win-x64.zip"
 sha256 = "ce5d13ca954f0398244aa62ab8e090874ac05b4f7d78e27c97a0254eead0bfec"
+
+[[versions]]
+version = "0.2.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0.zip"
+sha256  = "0276f60727974a59bcbbc5293ad271898dba2a4a9e7779949018a2d638a60d03"
+sdk     = 3
+[versions.platforms.linux-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0-linux-arm64.zip"
+sha256 = "e34eee275944d40ee5d368860c01f73fb009d08ca6a8b1321178b72eb3ce5367"
+[versions.platforms.linux-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0-linux-x64.zip"
+sha256 = "140940cfd6808549ab32371c2084a6ca932acb913dd38038e77a5bdda1ca4d93"
+[versions.platforms.osx-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0-osx-arm64.zip"
+sha256 = "21b332bf01b68221612e06a592d5eb501e0f124ceb15c8f5584750efc92f83ad"
+[versions.platforms.osx-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0-osx-x64.zip"
+sha256 = "e9d389729c0fa5f4837bec5190c6f5462f9787b4548e47d203845f1dfc456fb7"
+[versions.platforms.win-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0-win-arm64.zip"
+sha256 = "7f75508da7d918540d8506ca3e8ff3cd3de9ed91d69c8e2525c72d4c63f85713"
+[versions.platforms.win-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/documents-0.2.0/documents-0.2.0-win-x64.zip"
+sha256 = "10abf4ae9a3207a28fa9185ddfe260e694efeac080398b6fa0823c1586c5a228"
