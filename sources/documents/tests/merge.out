@@ -1,0 +1,25 @@
+note: lines.csv: 3 rows, 7 columns; delimiter ',', decimal point, UTF-8, header row
+invoices · bars: rows by file
+out/Ana Nowak.pdf  ██████████████████████████████████████████████████████████ 2
+out/B-C Ltd.pdf    █████████████████████████████ 1
+bars: rows by file
+out/Ana Nowak.docx  █████████████████████████████████████████████████████████ 2
+out/B-C Ltd.docx    ████████████████████████████▌ 1
+bars: rows by file
+out/reminder-Ana Nowak.…  ███████████████████████████████████████████████████ 2
+out/reminder-B-C Ltd.doc  █████████████████████████▌ 1
+bars: rows by file
+out/letter-Ana Nowak.do…  ███████████████████████████████████████████████████ 2
+out/letter-B-C Ltd.docx   █████████████████████████▌ 1
+bars: rows by file
+out/certificate-Ana Now…  ███████████████████████████████████████████████████ 2
+out/certificate-B-C Ltd…  █████████████████████████▌ 1
+bars: rows by file
+out/Design.rtf          █████████████████████████████████████████████████████ 1
+out/Hosting & care.rtf  █████████████████████████████████████████████████████ 1
+out/Audit.rtf           █████████████████████████████████████████████████████ 1
+error: documents.merge: name: 2 documents would all be out/Ana Nowak.pdf; use a column that differs for each, or by: to put their rows in one
+  --> tests/merge.snw:14:1
+   |
+14 | documents.merge("Dear \{client\}", lines, "out/\{client\}.pdf")
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

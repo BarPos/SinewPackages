@@ -1,5 +1,5 @@
 name        = "tables"
-description = "Publication-ready tables: titles, spanners, number formats, colour rules, totals and footnotes, for the terminal, HTML, Excel and documents"
+description = "Publication-ready tables: titles, spanners, number formats, colour rules, icons, totals and footnotes, for the terminal, HTML, Excel and documents; and rollups, crosstabs, fuzzy and as-of joins"
 kind        = "plugin"
 licence     = "MIT"
 
@@ -26,3 +26,27 @@ sha256 = "bd0d992fd0c25f06d0d5947752240fd14c709031c40e6171f5859c7b77fe1ace"
 [versions.platforms.win-x64]
 url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.1.0/tables-0.1.0-win-x64.zip"
 sha256 = "3efcab1ebc380f73d37d76a9e12f3d0cf31e26a9c242f346bd5ad01b50ffd4b5"
+
+[[versions]]
+version = "0.2.0"
+url     = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0.zip"
+sha256  = "55c45f763ed885bff0d45890b543fafe6bd689968297032aadae711800497b0b"
+sdk     = 3
+[versions.platforms.linux-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0-linux-arm64.zip"
+sha256 = "dc22ac3efde1d81c97f0c9398a94ffc7cafd4129f9d8094b7a0265192b0d0bb4"
+[versions.platforms.linux-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0-linux-x64.zip"
+sha256 = "cf96a69b022e4b897dd020685012785a07c79b4b4178eeff6ea838475984438a"
+[versions.platforms.osx-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0-osx-arm64.zip"
+sha256 = "cf25f266383713df833792f12981cdee6420d8e9aaf1328407a089b9275e3d0c"
+[versions.platforms.osx-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0-osx-x64.zip"
+sha256 = "746d5b8eba7aa65a12f1ede00e73493cd4c39a77860c86ee126af9ed9e515a35"
+[versions.platforms.win-arm64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0-win-arm64.zip"
+sha256 = "fe22534069d224a656769122cd29dc8bb3d7a9fe5abcebbd6aa5b5227f817e40"
+[versions.platforms.win-x64]
+url    = "https://github.com/BarPos/SinewPackages/releases/download/tables-0.2.0/tables-0.2.0-win-x64.zip"
+sha256 = "a8177b6d018747e70234af7c0ae925b660aecd86903ca34872ffec41f48fde7f"

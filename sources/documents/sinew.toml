@@ -1,7 +1,7 @@
 [plugin]
 name        = "documents"
-version     = "0.1.0"
+version     = "0.2.0"
 program     = "documents"
-description = "Typeset reports as PDF (with the bundled Typst), Word .docx, rich HTML and Typst: templates, maths, cross-references, citations, footnotes and contents"
+description = "Typeset reports as PDF, Word, RTF, OpenDocument, EPUB, LaTeX, Typst and rich HTML: templates, invoices, mail merge, maths, references and citations"
 licence     = "MIT"
 sdk         = 3

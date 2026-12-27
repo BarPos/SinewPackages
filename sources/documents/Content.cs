@@ -87,114 +87,11 @@ public static class Content
         DocFigure f => (f.Caption is null ? "" : Markup.Text(f.Caption) + "\n") + PlainText([f.Body]),
         DocImage i => $"[picture{(i.Picture.Alt is null ? "" : ": " + i.Picture.Alt)}]",
         DocTable t => $"[table{(t.Title is null ? "" : ": " + t.Title)}]",
+        DocRaw r when OwnParts.IsOwn(r) => PlainText([OwnParts.Read(r)]),
         DocRaw r => $"[{r.Format}]",
+        DocListOf l => $"[list of {l.Kind}]",
+        DocAppendix => "[appendices]",
+        DocReferences => "[references]",
         _ => "",
     }));
-}
-
-/// <summary>
-/// What cross-references point to: each labelled section, figure, table and equation with its number, for the
-/// writers that number things themselves (HTML and Word; Typst numbers on its own).
-/// </summary>
-public sealed class Numbers
-{
-    private readonly Dictionary<DocBlock, string> numbered = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>Label → how a reference to it reads, such as "Figure 2", and the anchor it links to.</summary>
-    public Dictionary<string, (string Text, string Anchor)> Labels { get; } = new(StringComparer.Ordinal);
-
-    public Numbers(IEnumerable<DocBlock> blocks, bool numberSections, Words words)
-    {
-        int figures = 0, tables = 0, equations = 0;
-        var section = new List<int>();
-
-        void Walk(IEnumerable<DocBlock> items, int depth)
-        {
-            foreach (var block in items)
-            {
-                switch (block)
-                {
-                    case DocSection s:
-                        while (section.Count > depth + 1)
-                        {
-                            section.RemoveAt(section.Count - 1);
-                        }
-
-                        if (section.Count == depth)
-                        {
-                            section.Add(0);
-                        }
-
-                        section[depth]++;
-                        string number = string.Join('.', section.Take(depth + 1));
-                        numbered[s] = number;
-                        if (s.Label is { } sl)
-                        {
-                            Labels[sl] = ((numberSections ? words.Section + " " + number : "“" + s.Title + "”"), Anchor(sl));
-                        }
-
-                        Walk(s.Blocks, depth + 1);
-                        section.RemoveRange(depth + 1, section.Count - depth - 1);
-                        break;
-                    case DocFigure f:
-                        bool isTable = f.Body is DocTable;
-                        string n = (isTable ? ++tables : ++figures).ToString(CultureInfo.InvariantCulture);
-                        numbered[f] = n;
-                        if (f.Label is { } fl)
-                        {
-                            Labels[fl] = ((isTable ? words.Table : words.Figure) + " " + n, Anchor(fl));
-                        }
-
-                        break;
-                    case DocTable t when t.Label is not null || t.Title is not null:
-                        string tn = (++tables).ToString(CultureInfo.InvariantCulture);
-                        numbered[t] = tn;
-                        if (t.Label is { } tl)
-                        {
-                            Labels[tl] = (words.Table + " " + tn, Anchor(tl));
-                        }
-
-                        break;
-                    case DocMath m when m.Label is not null:
-                        string en = (++equations).ToString(CultureInfo.InvariantCulture);
-                        numbered[m] = en;
-                        Labels[m.Label] = (words.Equation + " " + en, Anchor(m.Label));
-                        break;
-                    case DocList l:
-                        foreach (var item in l.Items)
-                        {
-                            Walk(item, depth);
-                        }
-
-                        break;
-                    case DocQuote q:
-                        Walk(q.Blocks, depth);
-                        break;
-                }
-            }
-        }
-
-        Walk(blocks, 0);
-    }
-
-    /// <summary>The number of a section, figure, table or equation, or null.</summary>
-    public string? Of(DocBlock block) => numbered.TryGetValue(block, out string? n) ? n : null;
-
-    /// <summary>A reference's text, or the label in question marks when nothing has it, as LaTeX does.</summary>
-    public string RefText(string label) => Labels.TryGetValue(label, out var target) ? target.Text : "??" + label + "??";
-
-    public static string Anchor(string label) => "ref-" + new string([.. label.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-')]);
-}
-
-/// <summary>The words a document writes itself, in the languages Sinew documents know; English for any other.</summary>
-public sealed record Words(string Figure, string Table, string Section, string Equation, string Contents, string References, string Sources, string Abstract, string To, string From, string Date, string Subject, string Memo)
-{
-    public static Words For(string lang) => lang switch
-    {
-        "pl" => new("Rysunek", "Tabela", "Rozdział", "Równanie", "Spis treści", "Bibliografia", "Źródła", "Streszczenie", "Do", "Od", "Data", "Temat", "Notatka służbowa"),
-        "de" => new("Abbildung", "Tabelle", "Abschnitt", "Gleichung", "Inhaltsverzeichnis", "Literatur", "Quellen", "Zusammenfassung", "An", "Von", "Datum", "Betreff", "Memo"),
-        "fr" => new("Figure", "Tableau", "Section", "Équation", "Table des matières", "Bibliographie", "Sources", "Résumé", "À", "De", "Date", "Objet", "Note"),
-        "es" => new("Figura", "Tabla", "Sección", "Ecuación", "Índice", "Bibliografía", "Fuentes", "Resumen", "Para", "De", "Fecha", "Asunto", "Memorando"),
-        _ => new("Figure", "Table", "Section", "Equation", "Contents", "References", "Sources", "Abstract", "To", "From", "Date", "Subject", "Memorandum"),
-    };
 }

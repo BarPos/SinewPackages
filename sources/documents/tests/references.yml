@@ -1,0 +1,15 @@
+knuth84:
+  type: article
+  title: Literate Programming
+  author: Knuth, Donald E.
+  date: 1984
+  parent:
+    type: periodical
+    title: The Computer Journal
+    volume: 27
+tufte83:
+  type: book
+  title: The Visual Display of Quantitative Information
+  author: Tufte, Edward R.
+  date: 1983
+  publisher: Graphics Press

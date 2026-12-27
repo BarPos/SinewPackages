@@ -69,33 +69,94 @@ public static class Typst
         }
     }
 
-    private static string Require(Options? options)
-        => Find(options) ?? throw new SinewPluginException(
-            "this needs Typst, which comes with the documents plugin but was not found next to it; "
-            + "reinstall the plugin with: sinew add documents (or set SINEW_TYPST to a typst program)");
+    /// <summary>What to do without a Typst, after the word for what needs it.</summary>
+    public const string Missing = "need Typst, which comes with the documents plugin but was not found next to it; "
+        + "reinstall the plugin with: sinew add documents (or set SINEW_TYPST to a typst program)";
+
+    private static string Require(Options? options) => Find(options) ?? throw new SinewPluginException("PDF files " + Missing);
 
     /// <summary>Typesets the document as a PDF at <paramref name="path"/>.</summary>
     public static void Pdf(Prepared doc, string path)
     {
         string typst = Require(doc.Options);
-        string folder = TempFolder();
+
+        // the project's template may name files next to it, which Typst reads only from the folder it is given
+        string? template = doc.Options.TemplateFiles.GetValueOrDefault(".typ");
+        string root = template is null ? "" : Path.GetDirectoryName(template)!;
+        string folder = TempFolder(template is null ? null : root);
         try
         {
-            var (markup, images) = TypstWriter.Write(doc);
+            var (markup, files) = TypstWriter.Write(doc, template: template is null ? null : "../" + Path.GetFileName(template));
             File.WriteAllText(Path.Combine(folder, "main.typ"), markup);
-            foreach (var (name, data) in images)
+            foreach (var (name, data) in files)
             {
                 File.WriteAllBytes(Path.Combine(folder, name), data);
             }
 
-            if (doc.Options.Bibliography is { } bib)
+            string output = Path.Combine(folder, "out.pdf");
+            var args = new List<string> { "compile", "--root", template is null ? folder : root, "--diagnostic-format", "short" };
+            if (doc.Options.PdfStandard is { } standard)
             {
-                File.Copy(bib, Path.Combine(folder, TypstWriter.BibFile));
+                args.AddRange(["--pdf-standard", standard]);
             }
 
-            string output = Path.Combine(folder, "out.pdf");
-            Run(typst, folder, ["compile", "--root", folder, "--diagnostic-format", "short", .. FontArgs(), "main.typ", output], markup);
+            Run(typst, folder, [.. args, .. FontArgs(doc.Options), "main.typ", output], markup);
             File.Copy(output, path, overwrite: true);
+        }
+        finally
+        {
+            TryDelete(folder);
+        }
+    }
+
+    /// <summary>A Typst file of the project typeset as a PDF, with <paramref name="data"/> in the file sys.inputs.data names.</summary>
+    public static void Template(string template, byte[] data, string path, string? program)
+    {
+        string typst = program is not null && File.Exists(program) ? program : Require(null);
+        string folder = Path.GetDirectoryName(Path.GetFullPath(template))!;
+
+        // the data goes next to the template, where Typst lets it be read, under a name of its own
+        string dataFile = Path.Combine(folder, $".sinew-{Guid.NewGuid().ToString("N")[..12]}.json");
+        try
+        {
+            File.WriteAllBytes(dataFile, data);
+            Run(typst, folder, ["compile", "--root", folder, "--diagnostic-format", "short", "--input", "data=" + Path.GetFileName(dataFile),
+                .. FontArgs(null), Path.GetFileName(template), Path.GetFullPath(path)], File.ReadAllText(template));
+        }
+        finally
+        {
+            File.Delete(dataFile);
+        }
+    }
+
+    /// <summary>Typst markup as HTML, and what Typst warned about, by line.</summary>
+    public static (string Html, List<(int Line, string Message)> Warnings) Html(string markup, Options options)
+    {
+        string typst = Require(options);
+        string folder = TempFolder();
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "main.typ"), markup);
+            foreach (var (name, data) in TypstWriter.SharedFiles(options))
+            {
+                File.WriteAllBytes(Path.Combine(folder, name), data);
+            }
+
+            string output = Path.Combine(folder, "out.html");
+            string messages = Run(typst, folder, ["compile", "--root", folder, "--features", "html", "--format", "html", "--diagnostic-format", "short",
+                .. FontArgs(options), "main.typ", output], markup);
+            var warnings = new List<(int, string)>();
+            foreach (string line in messages.Split('\n'))
+            {
+                int at = line.IndexOf(": warning: ", StringComparison.Ordinal);
+                string[] place = at < 0 ? [] : line[..at].Split(':');
+                if (place.Length >= 2 && int.TryParse(place[^2], out int number))
+                {
+                    warnings.Add((number, line[(at + ": warning: ".Length)..]));
+                }
+            }
+
+            return (File.ReadAllText(output), warnings);
         }
         finally
         {
@@ -105,7 +166,8 @@ public static class Typst
 
     /// <summary>
     /// Typesets each piece of Typst markup on a page of its own size and returns the pages as SVG or PNG:
-    /// how maths reaches HTML and Word, and how SVG pictures become PNG for Word. Null when there is no Typst.
+    /// how maths reaches formats without maths of their own, and how SVG pictures become PNG for Word. With pdf,
+    /// one file with a page for each piece. Null when there is no Typst.
     /// </summary>
     public static List<byte[]>? Pieces(IReadOnlyList<string> pieces, string format, Options options, double size, IReadOnlyList<(string Name, byte[] Data)>? files = null)
     {
@@ -142,7 +204,14 @@ public static class Typst
                 args.AddRange(["--ppi", Ppi.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
             }
 
-            args.AddRange(FontArgs());
+            args.AddRange(FontArgs(options));
+            if (format == "pdf")
+            {
+                string whole = Path.Combine(folder, "pieces.pdf");
+                Run(typst, folder, [.. args, "pieces.typ", whole], sb.ToString());
+                return [File.ReadAllBytes(whole)];
+            }
+
             args.AddRange(["pieces.typ", Path.Combine(folder, "piece-{0p}." + format)]);
             Run(typst, folder, args, sb.ToString());
             var files2 = Directory.GetFiles(folder, "piece-*." + format).Order(StringComparer.Ordinal).ToList();
@@ -159,14 +228,15 @@ public static class Typst
         }
     }
 
-    private static IEnumerable<string> FontArgs()
+    private static List<string> FontArgs(Options? options)
     {
-        // fonts that come with the plugin, if any, then the computer's own
-        string fonts = Path.Combine(AppContext.BaseDirectory, "fonts");
-        return Directory.Exists(fonts) ? ["--font-path", fonts] : [];
+        // the project's fonts, then those that come with the plugin; Typst adds its own and the computer's
+        List<string> folders = [.. options?.Fonts ?? [], Path.Combine(AppContext.BaseDirectory, "fonts")];
+        return [.. folders.Where(Directory.Exists).SelectMany(f => new[] { "--font-path", f })];
     }
 
-    private static void Run(string typst, string folder, IReadOnlyList<string> args, string source)
+    /// <summary>Runs Typst and returns what it wrote to standard error, or fails with its first error.</summary>
+    private static string Run(string typst, string folder, IReadOnlyList<string> args, string source)
     {
         var start = new ProcessStartInfo(typst)
         {
@@ -196,6 +266,8 @@ public static class Typst
         {
             throw new SinewPluginException(Explain(stderr.Result, source));
         }
+
+        return stderr.Result;
     }
 
     /// <summary>Typst's first error, with the line of markup it points at so maths mistakes can be found.</summary>
@@ -227,9 +299,9 @@ public static class Typst
         return "Typst could not typeset the document: " + first;
     }
 
-    private static string TempFolder()
+    private static string TempFolder(string? inside = null)
     {
-        string folder = Path.Combine(Path.GetTempPath(), "sinew-documents-" + Guid.NewGuid().ToString("N")[..12]);
+        string folder = Path.Combine(inside ?? Path.GetTempPath(), (inside is null ? "" : ".") + "sinew-documents-" + Guid.NewGuid().ToString("N")[..12]);
         Directory.CreateDirectory(folder);
         return folder;
     }

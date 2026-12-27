@@ -5,4 +5,10 @@
     <RootNamespace>SinewPlugins.Documents</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- An SDK that knows plugin contract 4 makes sinew send charts as data (SinewChart), which this plugin does not
+         read yet, so it stays with the last SDK that gets them as pictures. -->
+    <PackageReference Update="BarPos.Sinew.Sdk" Version="2026.12.22.19" />
+  </ItemGroup>
+
 </Project>
