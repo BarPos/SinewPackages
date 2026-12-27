@@ -19,6 +19,7 @@ public sealed class DocxWriter
     private readonly List<string> footnotes = [];
     private readonly List<(string Id, string Type, string Target, bool External)> relations = [];
     private readonly List<(string Name, byte[] Data)> media = [];
+    private readonly List<(string Chart, byte[] Workbook)> charts = [];
     private readonly SortedDictionary<int, bool> lists = [];
     private int bookmarks;
     private int drawings;
@@ -239,6 +240,7 @@ public sealed class DocxWriter
     private string One(Run run) => run switch
     {
         TextRun t => TextOf(t),
+        PictureRun { Chart: { } chart } p => Chart(p, chart),
         PictureRun p => Picture(p),
         MathRun m => Omml.Write(m.MathMl) ?? "",
         BookmarkRun b => Bookmarked(b.Name, Runs(b.Runs)),
@@ -318,6 +320,18 @@ public sealed class DocxWriter
     };
 
     // ----- pictures -----
+
+    /// <summary>A chart of Word's own, with its data in a workbook that Word opens to edit it.</summary>
+    private string Chart(PictureRun p, ChartPlot plot)
+    {
+        int n = ++drawings;
+        charts.Add(WordChart.Write(plot, StyleSheet.BodyFont(o)));
+        string rel = Relation(WordChart.Relation, FormattableString.Invariant($"charts/chart{charts.Count}.xml"));
+        long cx = (long)(p.Width * 12700), cy = (long)(p.Height * 12700);
+        return $"<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/><wp:docPr id=\"{n}\" name=\"Chart {n}\" descr=\"{X(p.Alt)}\"/>"
+            + "<wp:cNvGraphicFramePr/><a:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:graphicData uri=\"" + WordChart.Namespace + "\">"
+            + $"<c:chart xmlns:c=\"{WordChart.Namespace}\" r:id=\"{rel}\"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
+    }
 
     private string Picture(PictureRun p)
     {
@@ -404,7 +418,7 @@ public sealed class DocxWriter
                 (document, notes, headerPart, footerPart) = (reference.Renamed(document), reference.Renamed(notes), reference.Renamed(headerPart), reference.Renamed(footerPart));
             }
 
-            Add("[Content_Types].xml", Xml.ContentTypes(header, footer, reference?.ContentTypes ?? []));
+            Add("[Content_Types].xml", Xml.ContentTypes(header, footer, [.. reference?.ContentTypes ?? [], .. ChartTypes()]));
             Add("_rels/.rels", Xml.RootRels);
             Add("docProps/core.xml", Xml.Core(o.Title, o.Authors, o.Subject));
             Add("docProps/app.xml", Xml.App);
@@ -429,6 +443,14 @@ public sealed class DocxWriter
                 Zip.Add(zip, "word/media/" + name, data);
             }
 
+            for (int i = 0; i < charts.Count; i++)
+            {
+                string n = (i + 1).ToString(CultureInfo.InvariantCulture);
+                Add($"word/charts/chart{n}.xml", charts[i].Chart);
+                Add($"word/charts/_rels/chart{n}.xml.rels", Xml.Relationships("rId1", WordChart.WorkbookRelation, $"../embeddings/chart{n}.xlsx"));
+                Zip.Add(zip, $"word/embeddings/chart{n}.xlsx", charts[i].Workbook, stored: true);
+            }
+
             foreach (var (name, data) in reference?.Parts ?? [])
             {
                 Zip.Add(zip, name, data);
@@ -437,6 +459,9 @@ public sealed class DocxWriter
 
         return stream.ToArray();
     }
+
+    private IEnumerable<(string Name, string Type)> ChartTypes() => charts.Count == 0 ? []
+        : charts.Select((_, i) => (FormattableString.Invariant($"/word/charts/chart{i + 1}.xml"), WordChart.ContentType)).Prepend(("xlsx", WordChart.WorkbookType));
 
     /// <summary>Text for XML: escaped, and without the control characters XML cannot hold.</summary>
     public static string X(string text)

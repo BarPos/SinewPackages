@@ -87,6 +87,11 @@ internal static class Xml
         return sb.Append("</Relationships>").ToString();
     }
 
+    /// <summary>The relationships of a part that has one.</summary>
+    public static string Relationships(string id, string type, string target) => Head
+        + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        + $"<Relationship Id=\"{id}\" Type=\"{type}\" Target=\"{DocxWriter.X(target)}\"/></Relationships>";
+
     public static string Settings(string lang) => Head
         + "<w:settings xmlns:w=\"" + W + "\"><w:defaultTabStop w:val=\"720\"/><w:characterSpacingControl w:val=\"doNotCompress\"/>"
         + "<w:footnotePr><w:footnote w:id=\"-1\"/><w:footnote w:id=\"0\"/></w:footnotePr>"

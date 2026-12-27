@@ -1,0 +1,25 @@
+use documents
+
+# charts as Word's own, and those that stay pictures
+unit zl = currency "PLN"
+sales = read csv "sales.csv" as { total: zl dec(2) }
+totals = sales | group by region | summarize total = sum(total)
+days = read csv "days.csv"
+
+r = report "Charts" do
+  show chart(sales, x: month, y: total) + line(color: region) + points() | title("Lines", "by region")
+  show chart(sales, x: month, y: total, color: region) + bars() | title "Side by side"
+  show chart(sales, x: month, y: total, color: region) + bars(stack: true) | title "Stacked"
+  show chart(totals, x: total, y: region) + bars() | theme "dark"
+  show documents.figure(chart(days, x: day, y: value) + area(color: who), caption: "Areas on days", label: "fig:days")
+  show chart(days, x: day, y: value, color: who) + points() | title "Points"
+  show chart(days, x: value, y: value) + line() | scale(x: log, y: log) | labels(x: "One way", y: "The other")
+  show chart(sales, x: month, y: total) + line() | facet by region
+end
+
+r | save "out/charts.docx"
+r | save "out/pictures.docx" with { charts: "pictures" }
+r | save "out/charts.odt"
+r | save "out/charts.pdf"
+chart(totals, x: region, y: total) + bars() | save "out/one.docx"
+r | save "out/wrong.docx" with { charts: "picture" }

@@ -24,7 +24,11 @@ public abstract record Run;
 public sealed record TextRun(string Text, TextStyle Style) : Run;
 
 /// <summary>A picture on the line, in points. <paramref name="Descent"/> is how far it reaches below the baseline.</summary>
-public sealed record PictureRun(byte[] Data, string Mime, double Width, double Height, string Alt, double Descent = 0, byte[]? Svg = null) : Run;
+public sealed record PictureRun(byte[] Data, string Mime, double Width, double Height, string Alt, double Descent = 0, byte[]? Svg = null) : Run
+{
+    /// <summary>What the picture shows as data, when it is a chart that office programs can draw themselves.</summary>
+    public ChartPlot? Chart { get; init; }
+}
 
 /// <summary>A formula the format has maths for.</summary>
 public sealed record MathRun(string Source, XElement MathMl) : Run;
@@ -376,7 +380,7 @@ public sealed class FlowBuilder
 
                 break;
             case DocImage i:
-                body.Add(new Para("Picture", [Picture(i.Picture)]));
+                body.Add(new Para("Picture", [Chart(i)]));
                 break;
             case DocFigure f:
                 Figure(f);
@@ -465,7 +469,7 @@ public sealed class FlowBuilder
 
         if (f.Body is DocImage image)
         {
-            body.Add(new Para("Picture", [Picture(image.Picture)]) { KeepNext = true });
+            body.Add(new Para("Picture", [Chart(image)]) { KeepNext = true });
         }
         else
         {
@@ -691,6 +695,10 @@ public sealed class FlowBuilder
 
     private Run Rich(RichText r) => new TextRun(r.Text, new TextStyle(r.Bold, r.Italic, Super: r.Super, Color: r.Color?.TrimStart('#').ToUpperInvariant(),
         Url: r.Url, Anchor: r.Url is null && r.Key is not null ? Bookmark("bib-" + r.Key) : null));
+
+    /// <summary>A picture, and what it shows when it is a chart that stays one.</summary>
+    private Run Chart(DocImage image)
+        => Picture(image.Picture) is PictureRun picture && !o.ChartPictures && image.Chart is { } chart ? picture with { Chart = ChartPlot.Read(chart) } : Picture(image.Picture);
 
     private Run Picture(SinewPicture picture)
     {
