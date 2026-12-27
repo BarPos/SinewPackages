@@ -18,7 +18,7 @@ public sealed class Options
         "title", "subtitle", "author", "date", "abstract", "template", "paper", "orientation", "margin", "columns",
         "font", "size", "lang", "toc", "numbering", "title_page", "header", "footer", "page_numbers",
         "list_of_figures", "list_of_tables", "list_of_listings", "bibliography", "style", "to", "from", "subject", "signature",
-        "number", "due", "tax", "payment", "sources", "fonts", "reference", "data", "maths", "interactive", "pdf_standard", "typst",
+        "number", "due", "tax", "payment", "sources", "fonts", "reference", "data", "maths", "charts", "interactive", "pdf_standard", "typst",
     ];
 
     public string? Title { get; private set; }
@@ -116,6 +116,9 @@ public sealed class Options
     /// <summary>Draw formulas as pictures even where the format has maths of its own.</summary>
     public bool MathPictures { get; private set; }
 
+    /// <summary>Keep charts as pictures in Word files, as Sinew draws them.</summary>
+    public bool ChartPictures { get; private set; }
+
     /// <summary>Whether tables on a web page can be sorted and searched, which needs a script in it.</summary>
     public bool Interactive { get; private set; }
 
@@ -192,6 +195,7 @@ public sealed class Options
         o.Payment = Texts(options, "payment");
         o.Data = options.GetValueOrDefault("data");
         o.MathPictures = Choice(options, "maths", ["native", "pictures"]) == "pictures";
+        o.ChartPictures = Choice(options, "charts", ["native", "pictures"]) == "pictures";
         o.Interactive = Flag(options, "interactive") ?? false;
         o.PdfStandard = Choice(options, "pdf_standard", PdfStandards);
         o.Typst = Text(options, "typst");

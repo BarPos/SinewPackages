@@ -41,7 +41,7 @@ review | save "out/review.docx" with { author: "Analytics team", bibliography: "
 | Saved as | Written |
 | --- | --- |
 | `.pdf` | by the bundled Typst: real typesetting, hyphenation, numbered equations, a linked contents list and bookmarks; PDF/A with `pdf_standard` |
-| `.docx` | Word headings and styles you can change, or your own from a reference document; footnotes, captions, contents and lists Word updates, equations Word can edit, charts as sharp vector pictures |
+| `.docx` | Word headings and styles you can change, or your own from a reference document; footnotes, captions, contents and lists Word updates, equations Word can edit, line, bar, area and point charts Word can edit (their data too), other charts as sharp vector pictures |
 | `.doc`, `.rtf` | the same document for Word 97 to 2003 and for programs that read only these; equations are pictures |
 | `.odt` | the same for LibreOffice and other OpenDocument programs, with editable equations |
 | `.html` | one self-contained page with numbered sections, figures, tables and equations, linked references and citations, and maths as MathML; no script unless `interactive` asks for one |
@@ -93,6 +93,17 @@ The template is `"invoice"` or another built-in layout, a `.md` or `.txt` file (
 values go and `{rows}` for the group's table, a Word `.docx` with the same, or a `.typ` file that reads its data
 with `json(bytes(read(sys.inputs.data)))`. In a Sinew text the braces need a backslash.
 
+## Charts in Word
+
+In a `.docx`, line, bar, area and point charts are Word's own charts: click one to restyle it, and choose Edit Data
+to change its numbers in the workbook inside the document. They keep the chart's colours, titles, legend, number
+formats and logarithmic axes, in Word's own layout and the document's font. A chart Word has no match for stays a
+picture: small multiples, plugin marks, rules, text labels, heat maps, points sized or coloured by a number, error
+margins, highlighted rows, animations, and more than 5,000 values. `charts: "pictures"` keeps them all as pictures,
+as the other formats do.
+
+This needs a Sinew newer than 2026.12.27.22; with an older one, charts are pictures.
+
 ## Options
 
 Options go after `save … with { … }`:
@@ -127,6 +138,7 @@ Options go after `save … with { … }`:
 | `signature` | the name under a letter | |
 | `number`, `due`, `tax`, `payment` | an invoice's number, due date, tax in percent for lines without their own, and how to pay | |
 | `maths` | `"native"`, or `"pictures"` for programs that do not show equations | `"native"` |
+| `charts` | in `.docx` files: `"native"` for charts Word can edit, or `"pictures"` to keep every chart exactly as Sinew draws it | `"native"` |
 | `interactive` | on web pages, sort tables by a click and search long ones; adds a small script to the page | `false` |
 | `pdf_standard` | keep to a PDF standard, such as `"a-2b"` or `"a-3b"` for archives or `"ua-1"` for accessibility | |
 | `sources` | the list of files and queries the report read, at the end | `true` |

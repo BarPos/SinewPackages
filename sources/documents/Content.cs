@@ -34,6 +34,7 @@ public static class Content
         SinewObject other => throw new SinewPluginException($"a {other.Kind.Replace('_', ' ')} from the {other.Plugin ?? "other"} plugin cannot go into a document; update that plugin"),
         SinewTable table => [Table(table)],
         SinewPicture picture => [new DocImage(picture)],
+        SinewChart chart => [new DocImage(chart.Picture) { Chart = chart }],
         string text => Markup.Markdown(text),
         IEnumerable<object?> list => [.. list.SelectMany(Blocks)],
         _ => [new DocParagraph(Cell(value))],

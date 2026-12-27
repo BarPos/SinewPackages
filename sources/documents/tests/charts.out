@@ -1,0 +1,12 @@
+note: sales.csv: 5 rows, 5 columns; delimiter ',', decimal point, UTF-8, header row
+note: days.csv: 7 rows, 3 columns; delimiter ',', decimal point, UTF-8, header row
+note: saved out/charts.docx
+note: saved out/pictures.docx
+note: saved out/charts.odt
+note: saved out/charts.pdf
+note: saved out/one.docx
+error: save .docx: charts: "picture" is not one of "native", "pictures"; did you mean "pictures"?
+  --> tests/charts.snw:25:1
+   |
+25 | r | save "out/wrong.docx" with { charts: "picture" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
