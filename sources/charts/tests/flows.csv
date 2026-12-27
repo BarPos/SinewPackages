@@ -1,0 +1,8 @@
+source,target,people
+Search,Signup,400
+Ads,Signup,250
+Friends,Signup,150
+Signup,Trial,500
+Signup,Left,300
+Trial,Paid,220
+Trial,Left,280

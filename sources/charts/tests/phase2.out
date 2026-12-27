@@ -1,0 +1,68 @@
+note: scores.csv: 91 rows, 4 columns; delimiter ',', decimal point, UTF-8, header row
+note: sales.csv: 10 rows, 3 columns; delimiter ',', decimal point, UTF-8, header row
+note: flows.csv: 7 rows, 3 columns; delimiter ',', decimal point, UTF-8, header row
+note: stages.csv: 5 rows, 2 columns; delimiter ',', decimal point, UTF-8, header row
+note: skills.csv: 10 rows, 3 columns; delimiter ',', decimal point, UTF-8, header row
+note: tasks.csv: 5 rows, 4 columns; delimiter ',', decimal point, UTF-8, header row
+note: kpis.csv: 3 rows, 3 columns; delimiter ',', decimal point, UTF-8, header row
+note: daily.csv: 90 rows, 2 columns; delimiter ',', decimal point, UTF-8, header row
+note: saved out/ridges.svg (640 × 400)
+note: saved out/ridges-color.svg (640 × 400)
+note: saved out/bullet.svg (640 × 400)
+note: saved out/gantt.svg (640 × 400)
+note: saved out/calendar.svg (640 × 400)
+note: saved out/treemap.svg (640 × 400)
+note: saved out/treemap-flat.svg (640 × 400)
+note: saved out/sunburst.svg (640 × 400)
+note: saved out/sankey.svg (640 × 400)
+note: saved out/funnel.svg (640 × 400)
+note: saved out/radar.svg (640 × 400)
+sales · rect
+● South  ○ North  ◆ East  ◇ West
+ │⢰⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⡖⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⢲⢰⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⣶⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⡆⡖⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⡆
+ │⢸                  ⡇           ⢸⢸                ⣿           ⡇⡇              ⡇
+ │⢸                  ⡇           ⢸⢸                ⣿           ⡇⡏⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⡇
+ │⢸                  ⡇           ⢸⢸                ⣿           ⡇⡇              ⡇
+ │⢸                  ⡇           ⢸⢸                ⣿           ⡇⡇              ⡇
+ │⢸                  ⡇           ⢸⢨⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⢭⡭⠭⠭⠭⠭⠥⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⠭⡅
+ │⢸⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⢹⢸                      ⢸⡇                    ⡇
+ │⢸                              ⢸⢸                      ⢸⡏⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⡇
+ │⢸                              ⢸⢸                      ⢸⡇                    ⡇
+ │⢸                              ⢸⢸                      ⢸⡇                    ⡇
+ │⢸                              ⢸⢸                      ⢸⡇                    ⡇
+ │⠸⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠼⠸⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠼⠧⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠇
+ └──────────────────────────────────────────────────────────────────────────────
+  
+flows · shape + rect + text
+● Search  ○ Ads  ◆ Friends  ◇ Signup  ■ Trial
+ │⡏⢹⠉⠉⠉⠉⠉⠉⠉⠉⠒⠒⠒⠒⠒⠒⠒⠒⠒⠤⠤⠤⠤⠤⠤⢤⠤⡤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⡖⢲
+ │⡇⢸                       ⢸ ⡇                                                ⡇⢸
+ │⡇⢸                       ⢸ ⡇                ⣀⣀⣀⠤⠤⠤⢤⠤⡤⠤⠤⠤⣀⣀⣀⡀                ⡇⢸
+ │⡇⢸   ●                   ⢸ ⡇        ⢀⣀⡠⠤⠒⠒⠉⠉      ⢸ ⡇      ⠈⠉⠉⠒⠒⠤⠤⢄⣀⣀       ⡇⢸
+ │⡇⢸                       ⢸ ⡧⠤⠤⠤⠶⠶⠶⠭⠭⠥⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⢼⠤⡧⠤⠤⠤⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠛⠛⠛●⠒⠒⠒⡇⢸
+ │⠧⠼⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣸ ⡇                      ⢸ ⡇                       ⡇⢸
+ │⡏⢹⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⢹ ⡇  ●                   ⢸ ⡗⠒⠒⠦●⠤⣤⣀⣀⡀              ⡇⢸
+ │⡇⢸   ●                   ⢸ ⡇                      ⢸ ⡇       ⠈⠉⠛⠛⠶⠶⣤⡤⢄⣀⣀⡀    ⡇⢸
+ │⡇⢸                       ⢸ ⡇                      ⢸ ⡇              ⠈⠉⠑⠒⠚⠫⠭⠭⠭⡭⢭
+ │⣓⣚⣒⣒⣒⣒⣒⣒⣒⠶⠶⠶⠶⠶⠶⠶⠶⠖⠒⠒⠒⠒⠒⠒⠒⢺ ⡇              ⣀⣀⠤⠤⠤⠒⠒⠒⠚⠒⠓⠒⠒⠢⠤⠤⢄⣀⡀               ⡇⢸
+ │⡇⢸                       ⢸ ⡇      ⣀⣀⡠⠤⠔⠒⠉⠉                  ⠈⠉⠑⠒⠤⠤⣀⣀    ●   ⡇⢸
+ │⣇⣸⣀⣀⣀●⣀⣀⣀⣀⠤⠤⠤⠤⠤⠤⠤⠤⠤⠒⠒⠒⠒⠒⠒⠚⠒⠓⠒⠒⠒⠊⠉⠉                                  ⠉⠉⠒⠒⠢⠤⠤⠤⠧⠼
+ └──────────────────────────────────────────────────────────────────────────────
+  
+stages · shape + rect + text
+ │                       ⡏⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⡇
+ │           ⠁           ⣇⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⡇
+ │                             ⠉⠉⠉⠉⠉⠉⠒⠒⠒⠒⠒⢲⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⡖⠒⠒⠒⠒⠊⠉⠉⠉⠉⠉⠁
+ │           ⠂                            ⢸                  ⡇
+ │                                        ⠈⠉⠛⠭⠭⣉⣉⣉⣉⣉⣉⣉⣉⣉⡩⠭⠝⠛⠉⠁
+ │           ⡀                                 ⢸        ⡇
+ │                                             ⠘⠶⣒⠒⠒⠒⠒⣒⠶⠃
+ │                                               ⠈⡏⠉⠉⡏
+ │           ⠁                                    ⣇⣀⣀⡇
+ │                                                ⢸⠤⢴⠁
+ │           ⠄                                    ⢸ ⢸
+ │                                                ⠈⠉⠉
+ └──────────────────────────────────────────────────────────────────────────────
+  
+note: counties.csv: 3 rows, 2 columns; delimiter ',', decimal point, UTF-8, header row
+note: saved out/map.svg (640 × 400)

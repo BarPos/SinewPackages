@@ -22,5 +22,28 @@ public sealed class Plugin : ISinewPlugin
         registry.AddMark(new WaterfallMark());
         registry.AddMark(new LollipopMark());
         registry.AddMark(new DumbbellMark());
+        registry.AddMark(new BulletMark());
+        registry.AddMark(new GanttMark());
+        registry.AddMark(new CalendarMark());
+        registry.AddMark(new TreemapMark());
+        registry.AddMark(new SunburstMark());
+        registry.AddMark(new SankeyMark());
+        registry.AddMark(new FunnelMark());
+        registry.AddMark(new RadarMark());
+        registry.AddMark(new MapMark());
+        ChartFunctions.Register(registry);
+        Interactive.Register(registry);
+
+        // show t as treemap, and the like: the table's columns are picked for the mark's channels, left to right
+        registry.AddShow(new ShowName("treemap", "nested rectangles sized by a number") { Mark = "treemap", Channels = ["color:category?", "label:category", "size:number"] });
+        registry.AddShow(new ShowName("sunburst", "rings of slices sized by a number") { Mark = "sunburst", Channels = ["color:category?", "label:category", "size:number"] });
+        registry.AddShow(new ShowName("sankey", "flows from sources to targets") { Mark = "sankey", Channels = ["source:category", "target:category", "size:number"] });
+        registry.AddShow(new ShowName("funnel", "stages narrowing with their number") { Mark = "funnel", Channels = ["x:category", "y:number"] });
+        registry.AddShow(new ShowName("radar", "one spoke per category, one outline per colour") { Mark = "radar", Channels = ["x:category", "y:number", "color:category?"] });
+        registry.AddShow(new ShowName("calendar", "one square per day, shaded by a number") { Mark = "calendar", Channels = ["x:date", "color:number"] });
+        registry.AddShow(new ShowName("gantt", "tasks as bars from start to end") { Mark = "gantt", Channels = ["y:category", "x:date", "x2:date", "color:category?"] });
+        registry.AddShow(new ShowName("box", "box plots of a number by category") { Mark = "box", Channels = ["x:category", "y:number"] });
+        registry.AddShow(new ShowName("violin", "the shape of a number by category") { Mark = "violin", Channels = ["x:category", "y:number"] });
+        registry.AddShow(new ShowName("waterfall", "how a total builds up from changes") { Mark = "waterfall", Channels = ["x:category", "y:number"] });
     }
 }
